@@ -1,6 +1,7 @@
 package httptransport
 
 import (
+	"github.com/jiawei-wang-dev/WatchOps-Lite/internal/application/operations"
 	"log/slog"
 	"mime"
 	"net/http"
@@ -14,6 +15,7 @@ import (
 )
 
 type RouterDependencies struct {
+	Operations *operations.Service
 	Chat       handler.ChatExecutor
 	MultiAgent handler.MultiAgentExecutor
 	Knowledge  handler.KnowledgeExecutor
@@ -39,6 +41,20 @@ func NewRouter(logger *slog.Logger, serviceName string, dependencies RouterDepen
 	}
 
 	api := router.Group("/api/v1")
+	if dependencies.Operations != nil {
+		operationsAPI := handler.OperationsAPI{Service: dependencies.Operations}
+		api.GET("/operations/targets", operationsAPI.Targets)
+		api.GET("/operations/investigations", operationsAPI.List)
+		api.POST("/operations/investigations", operationsAPI.Create)
+		api.GET("/operations/investigations/:id", operationsAPI.Get)
+		api.PATCH("/operations/investigations/:id", operationsAPI.Review)
+		api.GET("/operations/investigations/:id/export", operationsAPI.Export)
+		api.GET("/operations/experiments", operationsAPI.Reports)
+		api.GET("/operations/experiments/:id", operationsAPI.Report)
+		api.GET("/operations/:system/summary", handler.Operations(dependencies.Operations, false))
+		api.GET("/operations/relayim/experiment", handler.OperationsExperiment)
+		api.POST("/operations/:system/diagnose", handler.Operations(dependencies.Operations, true))
+	}
 	chatHandler := handler.NewChat(dependencies.Chat)
 	api.POST("/chat", chatHandler.Handle)
 	api.POST("/chat/stream", chatHandler.Stream)

@@ -69,7 +69,7 @@
 - Repeated tool call stops: 1
 - Average tool calls: 1.3529
 - Average agent steps: N/A
-- P50 / P95 latency: 0.148 / 0.864 ms
+- P50 / P95 latency: 0.371 / 1.533 ms
 
 ### Agent E2E Before / After
 
@@ -85,12 +85,12 @@
 
 | Mode | Query | Recall@1 | Recall@3 | Recall@5 | MRR | Candidates | Latency ms |
 |---|---|---:|---:|---:|---:|---:|---:|
-| bm25 | single_query | 0.5000 | 0.8571 | 1.0000 | 0.6750 | 6.43 | 0.026 |
-| bm25 | multi_query | 0.5000 | 0.7857 | 1.0000 | 0.6810 | 6.43 | 0.055 |
-| hybrid | single_query | 0.5714 | 0.9286 | 1.0000 | 0.7405 | 6.43 | 0.034 |
-| hybrid | multi_query | 0.5000 | 0.8571 | 1.0000 | 0.6714 | 6.43 | 0.096 |
-| hybrid+rerank | multi_query | 0.6429 | 0.8571 | 1.0000 | 0.7548 | 6.43 | 0.106 |
-| hybrid+rerank | conditional | 0.6429 | 0.9286 | 1.0000 | 0.7762 | 6.43 | 0.042 |
+| bm25 | single_query | 0.5000 | 0.8571 | 1.0000 | 0.6750 | 6.43 | 0.051 |
+| bm25 | multi_query | 0.5000 | 0.7857 | 1.0000 | 0.6810 | 6.43 | 0.111 |
+| hybrid | single_query | 0.5714 | 0.9286 | 1.0000 | 0.7405 | 6.43 | 0.065 |
+| hybrid | multi_query | 0.5000 | 0.8571 | 1.0000 | 0.6714 | 6.43 | 0.196 |
+| hybrid+rerank | multi_query | 0.6429 | 0.8571 | 1.0000 | 0.7548 | 6.43 | 0.290 |
+| hybrid+rerank | conditional | 0.6429 | 0.9286 | 1.0000 | 0.7762 | 6.43 | 0.086 |
 
 ### Conditional Multi-Query Decision
 

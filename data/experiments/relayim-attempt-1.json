@@ -1,0 +1,947 @@
+{
+  "started_at": "2026-11-16T09:31:58.793Z",
+  "status": "failed",
+  "accepted": 12,
+  "delivered_during_fault": 0,
+  "delivered_after_recovery": 12,
+  "missing": 0,
+  "duplicates": 1,
+  "baseline_message_id": "2122261388570140672",
+  "baseline": {
+    "from": "2026-11-16T09:31:58.793Z",
+    "to": "2026-11-16T09:32:11.571Z",
+    "body": {
+      "system_id": "relayim",
+      "service": "message-worker",
+      "from": "2026-11-16T09:31:58.793Z",
+      "to": "2026-11-16T09:32:11.571Z",
+      "collected_at": "2026-11-16T09:32:11.652733Z",
+      "source": "prometheus",
+      "metrics": [
+        {
+          "id": "accepted",
+          "value": null,
+          "status": "no_data",
+          "query": "sum(increase(relayim_message_publish_total{result=\"success\"}[13s]))"
+        },
+        {
+          "id": "stored",
+          "value": null,
+          "status": "no_data",
+          "query": "sum(increase(relayim_message_store_total{result=\"success\"}[13s]))"
+        },
+        {
+          "id": "publish_p95",
+          "value": null,
+          "status": "no_data",
+          "query": "histogram_quantile(0.95,sum by(le)(rate(relayim_message_publish_duration_seconds_bucket[13s]))) * 1000"
+        },
+        {
+          "id": "publish_errors",
+          "value": null,
+          "status": "no_data",
+          "query": "100 * sum(rate(relayim_message_publish_total{result!=\"success\"}[13s])) / sum(rate(relayim_message_publish_total[13s]))"
+        },
+        {
+          "id": "route_lag",
+          "value": -2,
+          "status": "ok",
+          "query": "sum(kafka_consumergroup_lag{consumergroup=~\".*route.*\"})"
+        },
+        {
+          "id": "store_lag",
+          "value": -4,
+          "status": "ok",
+          "query": "sum(kafka_consumergroup_lag{consumergroup=~\".*store.*\"})"
+        },
+        {
+          "id": "pending",
+          "value": 0,
+          "status": "ok",
+          "query": "sum(relayim_redis_stream_pending)"
+        },
+        {
+          "id": "connections",
+          "value": 2,
+          "status": "ok",
+          "query": "sum(relayim_websocket_connections)"
+        },
+        {
+          "id": "queue_full",
+          "value": null,
+          "status": "no_data",
+          "query": "sum(increase(relayim_websocket_send_queue_full_total[13s]))"
+        },
+        {
+          "id": "worker_up",
+          "value": 1,
+          "status": "ok",
+          "query": "min(up{service=\"message-worker\"})"
+        }
+      ]
+    }
+  },
+  "message_ids": [
+    "2122261440139108352",
+    "2122261440239771648",
+    "2122261440306880512",
+    "2122261440382377984",
+    "2122261440453681152",
+    "2122261440529178624",
+    "2122261440592093184",
+    "2122261440655007744",
+    "2122261440722116608",
+    "2122261440789225472",
+    "2122261440864722944",
+    "2122261440931831808"
+  ],
+  "persisted": 12,
+  "fault_snapshot": {
+    "from": "2026-11-16T09:32:11.700Z",
+    "to": "2026-11-16T09:32:47.035Z",
+    "body": {
+      "system_id": "relayim",
+      "service": "message-worker",
+      "from": "2026-11-16T09:32:11.7Z",
+      "to": "2026-11-16T09:32:47.035Z",
+      "collected_at": "2026-11-16T09:32:47.048316Z",
+      "source": "prometheus",
+      "metrics": [
+        {
+          "id": "accepted",
+          "value": 0,
+          "status": "ok",
+          "query": "sum(increase(relayim_message_publish_total{result=\"success\"}[36s]))"
+        },
+        {
+          "id": "stored",
+          "value": 0,
+          "status": "ok",
+          "query": "sum(increase(relayim_message_store_total{result=\"success\"}[36s]))"
+        },
+        {
+          "id": "publish_p95",
+          "value": null,
+          "status": "error",
+          "error": "metrics backend unavailable: invalid finite sample value",
+          "query": "histogram_quantile(0.95,sum by(le)(rate(relayim_message_publish_duration_seconds_bucket[36s]))) * 1000"
+        },
+        {
+          "id": "publish_errors",
+          "value": null,
+          "status": "no_data",
+          "query": "100 * sum(rate(relayim_message_publish_total{result!=\"success\"}[36s])) / sum(rate(relayim_message_publish_total[36s]))"
+        },
+        {
+          "id": "route_lag",
+          "value": 10,
+          "status": "ok",
+          "query": "sum(kafka_consumergroup_lag{consumergroup=~\".*route.*\"})"
+        },
+        {
+          "id": "store_lag",
+          "value": -4,
+          "status": "ok",
+          "query": "sum(kafka_consumergroup_lag{consumergroup=~\".*store.*\"})"
+        },
+        {
+          "id": "pending",
+          "value": 0,
+          "status": "ok",
+          "query": "sum(relayim_redis_stream_pending)"
+        },
+        {
+          "id": "connections",
+          "value": 2,
+          "status": "ok",
+          "query": "sum(relayim_websocket_connections)"
+        },
+        {
+          "id": "queue_full",
+          "value": null,
+          "status": "no_data",
+          "query": "sum(increase(relayim_websocket_send_queue_full_total[36s]))"
+        },
+        {
+          "id": "worker_up",
+          "value": 0,
+          "status": "ok",
+          "query": "min(up{service=\"message-worker\"})"
+        }
+      ]
+    }
+  },
+  "fault_diagnosis": {
+    "from": "2026-11-16T09:32:11.700Z",
+    "to": "2026-11-16T09:32:47.049Z",
+    "body": {
+      "request_id": "",
+      "session_id": "relayim-operations",
+      "answer": {
+        "conclusion": [
+          {
+            "text": "当前证据不足以确定故障根因，请检查缺失信号、服务日志与业务 Trace。",
+            "evidence_ids": null
+          }
+        ],
+        "evidence": [
+          {
+            "id": "accepted",
+            "source_type": "metrics",
+            "source_name": "relayim-prometheus",
+            "content": "sum(increase(relayim_message_publish_total{result=\"success\"}[36s]))",
+            "metadata": {
+              "observed_at": "2026-11-16T09:32:47.049Z",
+              "system_id": "relayim",
+              "value": 0
+            }
+          },
+          {
+            "id": "stored",
+            "source_type": "metrics",
+            "source_name": "relayim-prometheus",
+            "content": "sum(increase(relayim_message_store_total{result=\"success\"}[36s]))",
+            "metadata": {
+              "observed_at": "2026-11-16T09:32:47.049Z",
+              "system_id": "relayim",
+              "value": 0
+            }
+          },
+          {
+            "id": "route_lag",
+            "source_type": "metrics",
+            "source_name": "relayim-prometheus",
+            "content": "sum(kafka_consumergroup_lag{consumergroup=~\".*route.*\"})",
+            "metadata": {
+              "observed_at": "2026-11-16T09:32:47.049Z",
+              "system_id": "relayim",
+              "value": 10
+            }
+          },
+          {
+            "id": "store_lag",
+            "source_type": "metrics",
+            "source_name": "relayim-prometheus",
+            "content": "sum(kafka_consumergroup_lag{consumergroup=~\".*store.*\"})",
+            "metadata": {
+              "observed_at": "2026-11-16T09:32:47.049Z",
+              "system_id": "relayim",
+              "value": -4
+            }
+          },
+          {
+            "id": "pending",
+            "source_type": "metrics",
+            "source_name": "relayim-prometheus",
+            "content": "sum(relayim_redis_stream_pending)",
+            "metadata": {
+              "observed_at": "2026-11-16T09:32:47.049Z",
+              "system_id": "relayim",
+              "value": 0
+            }
+          },
+          {
+            "id": "connections",
+            "source_type": "metrics",
+            "source_name": "relayim-prometheus",
+            "content": "sum(relayim_websocket_connections)",
+            "metadata": {
+              "observed_at": "2026-11-16T09:32:47.049Z",
+              "system_id": "relayim",
+              "value": 2
+            }
+          },
+          {
+            "id": "worker_up",
+            "source_type": "metrics",
+            "source_name": "relayim-prometheus",
+            "content": "min(up{service=\"message-worker\"})",
+            "metadata": {
+              "observed_at": "2026-11-16T09:32:47.049Z",
+              "system_id": "relayim",
+              "value": 0
+            }
+          }
+        ],
+        "inferences": null,
+        "recommendations": null,
+        "limitations": [
+          {
+            "code": "METRICS_ONLY",
+            "message": "确定性只读指标诊断。没有查询业务日志或 Trace，客户端投递结果需要实验报告核对。"
+          },
+          {
+            "code": "error",
+            "message": "publish_p95: metrics backend unavailable: invalid finite sample value"
+          },
+          {
+            "code": "no_data",
+            "message": "publish_errors: "
+          },
+          {
+            "code": "no_data",
+            "message": "queue_full: "
+          }
+        ]
+      },
+      "tool_runs": [
+        {
+          "tool": "query_metrics",
+          "success": true,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 0,
+          "warning_count": 0,
+          "execution_status": "ok",
+          "data_status": "ok",
+          "fallback_used": false,
+          "normalized_args": "sum(increase(relayim_message_publish_total{result=\"success\"}[36s]))",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        },
+        {
+          "tool": "query_metrics",
+          "success": true,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 0,
+          "warning_count": 0,
+          "execution_status": "ok",
+          "data_status": "ok",
+          "fallback_used": false,
+          "normalized_args": "sum(increase(relayim_message_store_total{result=\"success\"}[36s]))",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        },
+        {
+          "tool": "query_metrics",
+          "success": false,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 0,
+          "warning_count": 0,
+          "execution_status": "error",
+          "data_status": "error",
+          "fallback_used": false,
+          "normalized_args": "histogram_quantile(0.95,sum by(le)(rate(relayim_message_publish_duration_seconds_bucket[36s]))) * 1000",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        },
+        {
+          "tool": "query_metrics",
+          "success": false,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 0,
+          "warning_count": 0,
+          "execution_status": "no_data",
+          "data_status": "no_data",
+          "fallback_used": false,
+          "normalized_args": "100 * sum(rate(relayim_message_publish_total{result!=\"success\"}[36s])) / sum(rate(relayim_message_publish_total[36s]))",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        },
+        {
+          "tool": "query_metrics",
+          "success": true,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 0,
+          "warning_count": 0,
+          "execution_status": "ok",
+          "data_status": "ok",
+          "fallback_used": false,
+          "normalized_args": "sum(kafka_consumergroup_lag{consumergroup=~\".*route.*\"})",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        },
+        {
+          "tool": "query_metrics",
+          "success": true,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 0,
+          "warning_count": 0,
+          "execution_status": "ok",
+          "data_status": "ok",
+          "fallback_used": false,
+          "normalized_args": "sum(kafka_consumergroup_lag{consumergroup=~\".*store.*\"})",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        },
+        {
+          "tool": "query_metrics",
+          "success": true,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 0,
+          "warning_count": 0,
+          "execution_status": "ok",
+          "data_status": "ok",
+          "fallback_used": false,
+          "normalized_args": "sum(relayim_redis_stream_pending)",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        },
+        {
+          "tool": "query_metrics",
+          "success": true,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 0,
+          "warning_count": 0,
+          "execution_status": "ok",
+          "data_status": "ok",
+          "fallback_used": false,
+          "normalized_args": "sum(relayim_websocket_connections)",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        },
+        {
+          "tool": "query_metrics",
+          "success": false,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 0,
+          "warning_count": 0,
+          "execution_status": "no_data",
+          "data_status": "no_data",
+          "fallback_used": false,
+          "normalized_args": "sum(increase(relayim_websocket_send_queue_full_total[36s]))",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        },
+        {
+          "tool": "query_metrics",
+          "success": true,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 0,
+          "warning_count": 0,
+          "execution_status": "ok",
+          "data_status": "ok",
+          "fallback_used": false,
+          "normalized_args": "min(up{service=\"message-worker\"})",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        }
+      ],
+      "trace_id": "",
+      "metadata": {
+        "external_llm_calls": 0,
+        "mode": "deterministic_metrics",
+        "service": "message-worker",
+        "system_id": "relayim",
+        "time_context": {
+          "system_id": "relayim",
+          "service": "message-worker",
+          "from": "2026-11-16T09:32:11.7Z",
+          "to": "2026-11-16T09:32:47.049Z",
+          "collected_at": "2026-11-16T09:32:47.055827Z",
+          "source": "prometheus",
+          "metrics": [
+            {
+              "id": "accepted",
+              "value": 0,
+              "status": "ok",
+              "query": "sum(increase(relayim_message_publish_total{result=\"success\"}[36s]))"
+            },
+            {
+              "id": "stored",
+              "value": 0,
+              "status": "ok",
+              "query": "sum(increase(relayim_message_store_total{result=\"success\"}[36s]))"
+            },
+            {
+              "id": "publish_p95",
+              "value": null,
+              "status": "error",
+              "error": "metrics backend unavailable: invalid finite sample value",
+              "query": "histogram_quantile(0.95,sum by(le)(rate(relayim_message_publish_duration_seconds_bucket[36s]))) * 1000"
+            },
+            {
+              "id": "publish_errors",
+              "value": null,
+              "status": "no_data",
+              "query": "100 * sum(rate(relayim_message_publish_total{result!=\"success\"}[36s])) / sum(rate(relayim_message_publish_total[36s]))"
+            },
+            {
+              "id": "route_lag",
+              "value": 10,
+              "status": "ok",
+              "query": "sum(kafka_consumergroup_lag{consumergroup=~\".*route.*\"})"
+            },
+            {
+              "id": "store_lag",
+              "value": -4,
+              "status": "ok",
+              "query": "sum(kafka_consumergroup_lag{consumergroup=~\".*store.*\"})"
+            },
+            {
+              "id": "pending",
+              "value": 0,
+              "status": "ok",
+              "query": "sum(relayim_redis_stream_pending)"
+            },
+            {
+              "id": "connections",
+              "value": 2,
+              "status": "ok",
+              "query": "sum(relayim_websocket_connections)"
+            },
+            {
+              "id": "queue_full",
+              "value": null,
+              "status": "no_data",
+              "query": "sum(increase(relayim_websocket_send_queue_full_total[36s]))"
+            },
+            {
+              "id": "worker_up",
+              "value": 0,
+              "status": "ok",
+              "query": "min(up{service=\"message-worker\"})"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "fault_window": {
+    "from": "2026-11-16T09:32:11.700Z",
+    "to": "2026-11-16T09:32:47.035Z",
+    "service": "message-worker"
+  },
+  "recovery_seconds": 8.89,
+  "recovery_snapshot": {
+    "from": "2026-11-16T09:32:11.700Z",
+    "to": "2026-11-16T09:33:10.949Z",
+    "body": {
+      "system_id": "relayim",
+      "service": "message-worker",
+      "from": "2026-11-16T09:32:11.7Z",
+      "to": "2026-11-16T09:33:10.949Z",
+      "collected_at": "2026-11-16T09:33:10.987674Z",
+      "source": "prometheus",
+      "metrics": [
+        {
+          "id": "accepted",
+          "value": 0,
+          "status": "ok",
+          "query": "sum(increase(relayim_message_publish_total{result=\"success\"}[60s]))"
+        },
+        {
+          "id": "stored",
+          "value": 0,
+          "status": "ok",
+          "query": "sum(increase(relayim_message_store_total{result=\"success\"}[60s]))"
+        },
+        {
+          "id": "publish_p95",
+          "value": null,
+          "status": "error",
+          "error": "metrics backend unavailable: invalid finite sample value",
+          "query": "histogram_quantile(0.95,sum by(le)(rate(relayim_message_publish_duration_seconds_bucket[60s]))) * 1000"
+        },
+        {
+          "id": "publish_errors",
+          "value": null,
+          "status": "no_data",
+          "query": "100 * sum(rate(relayim_message_publish_total{result!=\"success\"}[60s])) / sum(rate(relayim_message_publish_total[60s]))"
+        },
+        {
+          "id": "route_lag",
+          "value": -2,
+          "status": "ok",
+          "query": "sum(kafka_consumergroup_lag{consumergroup=~\".*route.*\"})"
+        },
+        {
+          "id": "store_lag",
+          "value": -4,
+          "status": "ok",
+          "query": "sum(kafka_consumergroup_lag{consumergroup=~\".*store.*\"})"
+        },
+        {
+          "id": "pending",
+          "value": 0,
+          "status": "ok",
+          "query": "sum(relayim_redis_stream_pending)"
+        },
+        {
+          "id": "connections",
+          "value": 2,
+          "status": "ok",
+          "query": "sum(relayim_websocket_connections)"
+        },
+        {
+          "id": "queue_full",
+          "value": null,
+          "status": "no_data",
+          "query": "sum(increase(relayim_websocket_send_queue_full_total[60s]))"
+        },
+        {
+          "id": "worker_up",
+          "value": 1,
+          "status": "ok",
+          "query": "min(up{service=\"message-worker\"})"
+        }
+      ]
+    }
+  },
+  "recovery_diagnosis": {
+    "from": "2026-11-16T09:32:11.700Z",
+    "to": "2026-11-16T09:33:10.988Z",
+    "body": {
+      "request_id": "",
+      "session_id": "relayim-operations",
+      "answer": {
+        "conclusion": [
+          {
+            "text": "当前证据不足以确定故障根因，请检查缺失信号、服务日志与业务 Trace。",
+            "evidence_ids": null
+          }
+        ],
+        "evidence": [
+          {
+            "id": "accepted",
+            "source_type": "metrics",
+            "source_name": "relayim-prometheus",
+            "content": "sum(increase(relayim_message_publish_total{result=\"success\"}[60s]))",
+            "metadata": {
+              "observed_at": "2026-11-16T09:33:10.988Z",
+              "system_id": "relayim",
+              "value": 0
+            }
+          },
+          {
+            "id": "stored",
+            "source_type": "metrics",
+            "source_name": "relayim-prometheus",
+            "content": "sum(increase(relayim_message_store_total{result=\"success\"}[60s]))",
+            "metadata": {
+              "observed_at": "2026-11-16T09:33:10.988Z",
+              "system_id": "relayim",
+              "value": 0
+            }
+          },
+          {
+            "id": "route_lag",
+            "source_type": "metrics",
+            "source_name": "relayim-prometheus",
+            "content": "sum(kafka_consumergroup_lag{consumergroup=~\".*route.*\"})",
+            "metadata": {
+              "observed_at": "2026-11-16T09:33:10.988Z",
+              "system_id": "relayim",
+              "value": -2
+            }
+          },
+          {
+            "id": "store_lag",
+            "source_type": "metrics",
+            "source_name": "relayim-prometheus",
+            "content": "sum(kafka_consumergroup_lag{consumergroup=~\".*store.*\"})",
+            "metadata": {
+              "observed_at": "2026-11-16T09:33:10.988Z",
+              "system_id": "relayim",
+              "value": -4
+            }
+          },
+          {
+            "id": "pending",
+            "source_type": "metrics",
+            "source_name": "relayim-prometheus",
+            "content": "sum(relayim_redis_stream_pending)",
+            "metadata": {
+              "observed_at": "2026-11-16T09:33:10.988Z",
+              "system_id": "relayim",
+              "value": 0
+            }
+          },
+          {
+            "id": "connections",
+            "source_type": "metrics",
+            "source_name": "relayim-prometheus",
+            "content": "sum(relayim_websocket_connections)",
+            "metadata": {
+              "observed_at": "2026-11-16T09:33:10.988Z",
+              "system_id": "relayim",
+              "value": 2
+            }
+          },
+          {
+            "id": "worker_up",
+            "source_type": "metrics",
+            "source_name": "relayim-prometheus",
+            "content": "min(up{service=\"message-worker\"})",
+            "metadata": {
+              "observed_at": "2026-11-16T09:33:10.988Z",
+              "system_id": "relayim",
+              "value": 1
+            }
+          }
+        ],
+        "inferences": null,
+        "recommendations": null,
+        "limitations": [
+          {
+            "code": "METRICS_ONLY",
+            "message": "确定性只读指标诊断。没有查询业务日志或 Trace，客户端投递结果需要实验报告核对。"
+          },
+          {
+            "code": "error",
+            "message": "publish_p95: metrics backend unavailable: invalid finite sample value"
+          },
+          {
+            "code": "no_data",
+            "message": "publish_errors: "
+          },
+          {
+            "code": "no_data",
+            "message": "queue_full: "
+          }
+        ]
+      },
+      "tool_runs": [
+        {
+          "tool": "query_metrics",
+          "success": true,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 0,
+          "warning_count": 0,
+          "execution_status": "ok",
+          "data_status": "ok",
+          "fallback_used": false,
+          "normalized_args": "sum(increase(relayim_message_publish_total{result=\"success\"}[60s]))",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        },
+        {
+          "tool": "query_metrics",
+          "success": true,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 0,
+          "warning_count": 0,
+          "execution_status": "ok",
+          "data_status": "ok",
+          "fallback_used": false,
+          "normalized_args": "sum(increase(relayim_message_store_total{result=\"success\"}[60s]))",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        },
+        {
+          "tool": "query_metrics",
+          "success": false,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 0,
+          "warning_count": 0,
+          "execution_status": "error",
+          "data_status": "error",
+          "fallback_used": false,
+          "normalized_args": "histogram_quantile(0.95,sum by(le)(rate(relayim_message_publish_duration_seconds_bucket[60s]))) * 1000",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        },
+        {
+          "tool": "query_metrics",
+          "success": false,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 0,
+          "warning_count": 0,
+          "execution_status": "no_data",
+          "data_status": "no_data",
+          "fallback_used": false,
+          "normalized_args": "100 * sum(rate(relayim_message_publish_total{result!=\"success\"}[60s])) / sum(rate(relayim_message_publish_total[60s]))",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        },
+        {
+          "tool": "query_metrics",
+          "success": true,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 0,
+          "warning_count": 0,
+          "execution_status": "ok",
+          "data_status": "ok",
+          "fallback_used": false,
+          "normalized_args": "sum(kafka_consumergroup_lag{consumergroup=~\".*route.*\"})",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        },
+        {
+          "tool": "query_metrics",
+          "success": true,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 0,
+          "warning_count": 0,
+          "execution_status": "ok",
+          "data_status": "ok",
+          "fallback_used": false,
+          "normalized_args": "sum(kafka_consumergroup_lag{consumergroup=~\".*store.*\"})",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        },
+        {
+          "tool": "query_metrics",
+          "success": true,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 0,
+          "warning_count": 0,
+          "execution_status": "ok",
+          "data_status": "ok",
+          "fallback_used": false,
+          "normalized_args": "sum(relayim_redis_stream_pending)",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        },
+        {
+          "tool": "query_metrics",
+          "success": true,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 0,
+          "warning_count": 0,
+          "execution_status": "ok",
+          "data_status": "ok",
+          "fallback_used": false,
+          "normalized_args": "sum(relayim_websocket_connections)",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        },
+        {
+          "tool": "query_metrics",
+          "success": false,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 0,
+          "warning_count": 0,
+          "execution_status": "no_data",
+          "data_status": "no_data",
+          "fallback_used": false,
+          "normalized_args": "sum(increase(relayim_websocket_send_queue_full_total[60s]))",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        },
+        {
+          "tool": "query_metrics",
+          "success": true,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 0,
+          "warning_count": 0,
+          "execution_status": "ok",
+          "data_status": "ok",
+          "fallback_used": false,
+          "normalized_args": "min(up{service=\"message-worker\"})",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        }
+      ],
+      "trace_id": "",
+      "metadata": {
+        "external_llm_calls": 0,
+        "mode": "deterministic_metrics",
+        "service": "message-worker",
+        "system_id": "relayim",
+        "time_context": {
+          "system_id": "relayim",
+          "service": "message-worker",
+          "from": "2026-11-16T09:32:11.7Z",
+          "to": "2026-11-16T09:33:10.988Z",
+          "collected_at": "2026-11-16T09:33:10.997222Z",
+          "source": "prometheus",
+          "metrics": [
+            {
+              "id": "accepted",
+              "value": 0,
+              "status": "ok",
+              "query": "sum(increase(relayim_message_publish_total{result=\"success\"}[60s]))"
+            },
+            {
+              "id": "stored",
+              "value": 0,
+              "status": "ok",
+              "query": "sum(increase(relayim_message_store_total{result=\"success\"}[60s]))"
+            },
+            {
+              "id": "publish_p95",
+              "value": null,
+              "status": "error",
+              "error": "metrics backend unavailable: invalid finite sample value",
+              "query": "histogram_quantile(0.95,sum by(le)(rate(relayim_message_publish_duration_seconds_bucket[60s]))) * 1000"
+            },
+            {
+              "id": "publish_errors",
+              "value": null,
+              "status": "no_data",
+              "query": "100 * sum(rate(relayim_message_publish_total{result!=\"success\"}[60s])) / sum(rate(relayim_message_publish_total[60s]))"
+            },
+            {
+              "id": "route_lag",
+              "value": -2,
+              "status": "ok",
+              "query": "sum(kafka_consumergroup_lag{consumergroup=~\".*route.*\"})"
+            },
+            {
+              "id": "store_lag",
+              "value": -4,
+              "status": "ok",
+              "query": "sum(kafka_consumergroup_lag{consumergroup=~\".*store.*\"})"
+            },
+            {
+              "id": "pending",
+              "value": 0,
+              "status": "ok",
+              "query": "sum(relayim_redis_stream_pending)"
+            },
+            {
+              "id": "connections",
+              "value": 2,
+              "status": "ok",
+              "query": "sum(relayim_websocket_connections)"
+            },
+            {
+              "id": "queue_full",
+              "value": null,
+              "status": "no_data",
+              "query": "sum(increase(relayim_websocket_send_queue_full_total[60s]))"
+            },
+            {
+              "id": "worker_up",
+              "value": 1,
+              "status": "ok",
+              "query": "min(up{service=\"message-worker\"})"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "failure_reason": "recovery assertions failed",
+  "finished_at": "2026-11-16T09:33:10.998Z"
+}

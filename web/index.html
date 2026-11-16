@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="/web/styles.css">
   </head>
   <body>
-    <div class="app-shell">
+    <div class="app-shell overview-mode">
       <aside class="sidebar">
         <div class="brand">
           <div class="brand-mark" aria-hidden="true">
@@ -23,9 +23,15 @@
         </div>
 
         <nav class="nav-list" aria-label="Console sections">
-          <button class="nav-item active" type="button" data-tab="chat">
+          <button class="nav-item active" type="button" data-tab="overview" aria-current="page">
+            <span class="nav-icon" aria-hidden="true">◫</span><span data-i18n="nav.overview">服务总览</span>
+          </button>
+          <button class="nav-item" type="button" data-tab="chat">
             <span class="nav-icon">C</span><span data-i18n="nav.chat">对话诊断</span>
           </button>
+          <button class="nav-item" type="button" data-tab="investigations"><span class="nav-icon">⌕</span><span>调查记录</span></button>
+          <button class="nav-item" type="button" data-tab="monitoring"><span class="nav-icon">▦</span><span>监控看板</span></button>
+          <button class="nav-item" type="button" data-tab="experiments"><span class="nav-icon">⇄</span><span>故障实验</span></button>
           <button class="nav-item" type="button" data-tab="stream">
             <span class="nav-icon">S</span><span data-i18n="nav.stream">流式执行轨迹</span>
           </button>
@@ -60,6 +66,7 @@
 
       <main class="main-workspace">
         <header class="page-header">
+          <span class="ops-breadcrumb" data-i18n="ops.breadcrumb">运维工作台　/　服务总览</span>
           <div class="hero-top-row">
             <div class="hero-copy">
               <h1 data-i18n="header.title">WatchOps-Lite</h1>
@@ -92,12 +99,51 @@
           </div>
         </header>
 
-        <section id="tab-chat" class="tab-panel active" aria-labelledby="Chat Console">
+        <div class="workspace-context" id="workspace-context" hidden>
+          <div><span class="eyebrow">调查范围</span><strong id="context-target">RelayIM / message-worker</strong></div>
+          <div class="context-options">
+            <label for="ops-range">时间</label><select id="ops-range"><option value="5">最近 5 分钟</option><option value="15">最近 15 分钟</option><option value="30">最近 30 分钟</option><option value="60">最近 1 小时</option><option value="fixed">固定历史窗口</option></select>
+            <label class="toggle-label"><input type="checkbox" id="ops-auto">15 秒自动刷新</label>
+            <button class="button secondary" id="ops-refresh" type="button">刷新</button>
+          </div>
+          <div id="ops-fixed-controls" class="fixed-controls" hidden><label>起点 UTC<input id="ops-from" type="datetime-local" step="1"></label><label>终点 UTC<input id="ops-to" type="datetime-local" step="1"></label><button id="ops-apply" type="button" class="button secondary">应用时间窗</button></div>
+          <div class="context-foot"><span id="context-window">等待数据</span><span id="ops-live-status" role="status" aria-live="polite">等待查询</span></div>
+        </div>
+        <section id="tab-overview" class="tab-panel active" aria-labelledby="overview-title">
+          <div class="ops-heading"><div><p class="eyebrow">OPERATIONS WORKSPACE</p><h2 id="overview-title">服务总览</h2><p>从运行信号开始，保留每一次调查的证据。</p></div><span class="ops-badge" id="ops-source-badge">等待数据源</span></div>
+          <div class="ops-stats" id="live-metrics"></div>
+          <div class="workspace-grid">
+            <article class="ops-card"><div class="ops-card-head"><h3>当前运行信号</h3><span class="ops-badge">Prometheus</span></div><div id="live-signals" class="signal-list"></div><p class="inline-note">窗口增量为采样估算。空样本和采集失败会限制诊断结论。</p></article>
+            <article class="ops-card"><p class="eyebrow">DETERMINISTIC DIAGNOSIS</p><h3>调查消息投递异常</h3><label for="ops-symptom">症状描述</label><textarea id="ops-symptom" rows="3" maxlength="600">发送方收到 SendAck，但接收方未收到消息，请检查发布、入库和路由阶段。</textarea><button type="button" class="button primary" id="ops-investigate">创建调查并采集证据 →</button><p class="inline-note">固定只读指标与真实日志分析，外部模型调用为 0。</p></article>
+          </div>
+          <div class="section-heading split"><h3>最近调查</h3><button class="button secondary" data-ops-nav="investigations" type="button">查看全部 →</button></div>
+          <div id="recent-investigations" class="investigation-list"></div>
+          <div class="section-heading split"><h3>故障验证</h3><button class="button secondary" data-ops-nav="experiments" type="button">查看实验 →</button></div>
+          <div id="experiment-summary" class="ops-card">正在读取实验记录…</div>
+        </section>
+        <section id="tab-investigations" class="tab-panel" aria-labelledby="investigations-title">
+          <div class="ops-heading"><div><p class="eyebrow">INVESTIGATIONS</p><h2 id="investigations-title">调查记录</h2><p>固定现场、证据引用与人工复核。</p></div><button class="button secondary" id="ops-reload-records" type="button">重新加载列表</button></div>
+          <div id="investigation-error" role="alert" hidden></div>
+          <div id="investigation-list" class="investigation-list"></div>
+          <div id="investigation-detail" hidden></div>
+        </section>
+        <section id="tab-monitoring" class="tab-panel" aria-labelledby="monitoring-title">
+          <div class="ops-heading"><div><p class="eyebrow">OBSERVABILITY</p><h2 id="monitoring-title">监控看板</h2><p>沿用当前时间范围，深入原始指标。</p></div><button class="button secondary" id="grafana-fullscreen" type="button">全屏看板</button></div>
+          <div class="ops-views" id="dashboard-cards"></div>
+          <div class="ops-card ops-monitor"><div class="ops-card-head"><h3 id="dashboard-title">RelayIM 消息可靠性</h3><a id="ops-grafana-open" href="http://localhost:3001" target="_blank" rel="noreferrer">在 Grafana 打开 ↗</a></div><div class="ops-monitor-controls"><label for="ops-grafana-dashboard">仪表盘</label><select id="ops-grafana-dashboard"><option value="relay-messaging">RelayIM Messaging &amp; Reliability</option><option value="relay-system">RelayIM System Overview</option><option value="watchops">WatchOps Runtime</option></select><button id="ops-grafana-load" class="button primary" type="button">加载看板</button></div><p id="grafana-help" class="inline-note">首次查看前请确认对应 Grafana 实例已启动。内嵌受登录会话与嵌入设置影响，可在新窗口打开。</p><iframe id="ops-grafana-frame" title="Grafana 监控看板" referrerpolicy="no-referrer" hidden></iframe></div>
+        </section>
+        <section id="tab-experiments" class="tab-panel" aria-labelledby="experiments-title">
+          <div class="ops-heading"><div><p class="eyebrow">FAILURE REPLAY</p><h2 id="experiments-title">故障实验</h2><p>保留失败记录，按原条件验证修复。</p></div><span class="ops-badge">本地真实故障注入记录</span></div>
+          <div class="experiment-toolbar"><label>选择运行<select id="experiment-select"></select></label><label>对比基线<select id="experiment-baseline"></select></label><button type="button" class="button secondary" id="experiment-download">下载原始报告</button></div>
+          <div id="experiment-detail"></div>
+        </section>
+
+        <section id="tab-chat" class="tab-panel" aria-labelledby="Chat Console">
           <div class="section-heading">
             <div>
               <p class="eyebrow" data-i18n="chat.eyebrow">故障调查</p>
               <h2 data-i18n="chat.title">对话诊断</h2>
-              <p data-i18n="chat.description">输入故障问题，查看有边界且有证据支撑的回答。</p>
+              <p>Single Agent / Multi Agent 对话入口。RelayIM 的固定窗口指标与日志诊断从服务总览进入。</p>
             </div>
           </div>
 
@@ -513,5 +559,6 @@
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <script src="/web/i18n.js" defer></script>
     <script src="/web/app.js" defer></script>
+    <script src="/web/operations.js" defer></script>
   </body>
 </html>

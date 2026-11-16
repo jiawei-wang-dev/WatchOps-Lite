@@ -3,6 +3,7 @@ package bootstrap
 import (
 	"context"
 	"errors"
+	"github.com/jiawei-wang-dev/WatchOps-Lite/internal/application/operations"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -440,10 +441,15 @@ func New(cfg config.Config, logger *slog.Logger) (*App, error) {
 	if err != nil {
 		return nil, err
 	}
+	operationsService, err := operations.New(cfg.Operations)
+	if err != nil {
+		return nil, err
+	}
 	router := httptransport.NewRouter(
 		logger,
 		cfg.Telemetry.ServiceName,
 		httptransport.RouterDependencies{
+			Operations: operationsService,
 			Chat:       chatService,
 			MultiAgent: multiAgentService,
 			Knowledge:  knowledgeService,

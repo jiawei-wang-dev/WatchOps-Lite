@@ -1,0 +1,12 @@
+services:
+  relayim-message-worker:
+    image: watchops/relayim-message-worker:route-dedupe
+  minio:
+    user: "0:0"
+  grafana:
+    environment:
+      GF_SECURITY_ALLOW_EMBEDDING: "true"
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    ports: !override
+      - "127.0.0.1:3001:3000"

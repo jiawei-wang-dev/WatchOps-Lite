@@ -466,6 +466,10 @@ flowchart TB
 | Jaeger | `http://localhost:16686` | Trace 可视化 |
 | demo-metrics | `http://localhost:9108` | Demo checkout/payment 指标 |
 
+「监控看板」内嵌原始 Grafana 仪表盘，并与调查共享固定时间窗。已有 WatchOps 容器可用 `docker compose up -d grafana` 应用嵌入配置。RelayIM 仪表盘来自独立实例，请在 RelayIM 的本地 Compose 配置中使用 `RELAYIM_GRAFANA_PORT=3001`，仅监听回环地址，并为 Grafana 容器设置 `GF_SECURITY_ALLOW_EMBEDDING=true`。访问仍遵循该实例的认证设置，浏览器限制 iframe 会话时可使用「在 Grafana 打开」。
+
+本地 RelayIM 运维闭环提供持久化调查、同窗指标与日志证据、人工复核、旧失败 / 新通过的实验对比、逐消息核对和 JSON 证据包。确定性调查不调用 LLM，与原有 Agent Chat 区分；实验回放读取归档，不会重新暂停容器。配置、启动和面试演示边界见 [RelayIM 实时监控与恢复实验](docs/relayim-live-experiment.md#调查闭环与证据回放)。
+
 `docker compose up -d` 只启动 `docker-compose.yml` 中的 Redis、MySQL、Elasticsearch、Jaeger、Demo Metrics、Prometheus 和 Grafana。Go Backend 默认监听 `http://localhost:8080`。MCP Server 为外部可选服务，独立启动时默认使用 `http://localhost:8081`。
 
 ---

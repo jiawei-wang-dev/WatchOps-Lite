@@ -1,0 +1,1446 @@
+{
+  "started_at": "2026-11-16T09:52:04.471Z",
+  "status": "failed",
+  "accepted": 12,
+  "delivered_during_fault": 0,
+  "delivered_after_recovery": 12,
+  "missing": 0,
+  "duplicates": 1,
+  "baseline_message_id": "2122266445713776640",
+  "baseline": {
+    "from": "2026-11-16T09:52:04.471Z",
+    "to": "2026-11-16T09:52:17.197Z",
+    "body": {
+      "system_id": "relayim",
+      "service": "message-worker",
+      "from": "2026-11-16T09:52:04.471Z",
+      "to": "2026-11-16T09:52:17.197Z",
+      "collected_at": "2026-11-16T09:52:17.234168Z",
+      "source": "prometheus",
+      "metrics": [
+        {
+          "id": "accepted",
+          "value": 0,
+          "status": "ok",
+          "query": "sum(increase(relayim_message_publish_total{result=\"success\"}[13s]))"
+        },
+        {
+          "id": "stored",
+          "value": null,
+          "status": "no_data",
+          "query": "sum(increase(relayim_message_store_total{result=\"success\"}[13s]))"
+        },
+        {
+          "id": "publish_p95",
+          "value": null,
+          "status": "no_data",
+          "query": "(histogram_quantile(0.95,sum by(le)(rate(relayim_message_publish_duration_seconds_bucket[13s]))) * 1000) >= 0"
+        },
+        {
+          "id": "publish_errors",
+          "value": null,
+          "status": "no_data",
+          "query": "(100 * (sum(rate(relayim_message_publish_total{result!=\"success\"}[13s])) or vector(0)) / sum(rate(relayim_message_publish_total[13s]))) >= 0"
+        },
+        {
+          "id": "route_lag",
+          "value": 0,
+          "status": "ok",
+          "query": "sum(clamp_min(kafka_consumergroup_lag{consumergroup=~\".*route.*\"}, 0))"
+        },
+        {
+          "id": "store_lag",
+          "value": 0,
+          "status": "ok",
+          "query": "sum(clamp_min(kafka_consumergroup_lag{consumergroup=~\".*store.*\"}, 0))"
+        },
+        {
+          "id": "pending",
+          "value": 0,
+          "status": "ok",
+          "query": "sum(relayim_redis_stream_pending)"
+        },
+        {
+          "id": "connections",
+          "value": 2,
+          "status": "ok",
+          "query": "sum(relayim_websocket_connections)"
+        },
+        {
+          "id": "queue_full",
+          "value": null,
+          "status": "no_data",
+          "query": "sum(increase(relayim_websocket_send_queue_full_total[13s]))"
+        },
+        {
+          "id": "worker_up",
+          "value": 1,
+          "status": "ok",
+          "query": "min(up{service=\"message-worker\"})"
+        }
+      ]
+    }
+  },
+  "message_ids": [
+    "2122266497014308864",
+    "2122266497123360768",
+    "2122266497207246848",
+    "2122266497278550016",
+    "2122266497341464576",
+    "2122266497408573440",
+    "2122266497484070912",
+    "2122266497559568384",
+    "2122266497630871552",
+    "2122266497706369024",
+    "2122266497773477888",
+    "2122266497848975360"
+  ],
+  "persisted": 12,
+  "fault_snapshot": {
+    "from": "2026-11-16T09:52:17.299Z",
+    "to": "2026-11-16T09:52:52.667Z",
+    "body": {
+      "system_id": "relayim",
+      "service": "message-worker",
+      "from": "2026-11-16T09:52:17.299Z",
+      "to": "2026-11-16T09:52:52.667Z",
+      "collected_at": "2026-11-16T09:52:52.693747Z",
+      "source": "prometheus",
+      "metrics": [
+        {
+          "id": "accepted",
+          "value": 14.399040063995734,
+          "status": "ok",
+          "query": "sum(increase(relayim_message_publish_total{result=\"success\"}[36s]))"
+        },
+        {
+          "id": "stored",
+          "value": 0,
+          "status": "ok",
+          "query": "sum(increase(relayim_message_store_total{result=\"success\"}[36s]))"
+        },
+        {
+          "id": "publish_p95",
+          "value": 24.25,
+          "status": "ok",
+          "query": "(histogram_quantile(0.95,sum by(le)(rate(relayim_message_publish_duration_seconds_bucket[36s]))) * 1000) >= 0"
+        },
+        {
+          "id": "publish_errors",
+          "value": 0,
+          "status": "ok",
+          "query": "(100 * (sum(rate(relayim_message_publish_total{result!=\"success\"}[36s])) or vector(0)) / sum(rate(relayim_message_publish_total[36s]))) >= 0"
+        },
+        {
+          "id": "route_lag",
+          "value": 12,
+          "status": "ok",
+          "query": "sum(clamp_min(kafka_consumergroup_lag{consumergroup=~\".*route.*\"}, 0))"
+        },
+        {
+          "id": "store_lag",
+          "value": 0,
+          "status": "ok",
+          "query": "sum(clamp_min(kafka_consumergroup_lag{consumergroup=~\".*store.*\"}, 0))"
+        },
+        {
+          "id": "pending",
+          "value": 0,
+          "status": "ok",
+          "query": "sum(relayim_redis_stream_pending)"
+        },
+        {
+          "id": "connections",
+          "value": 2,
+          "status": "ok",
+          "query": "sum(relayim_websocket_connections)"
+        },
+        {
+          "id": "queue_full",
+          "value": null,
+          "status": "no_data",
+          "query": "sum(increase(relayim_websocket_send_queue_full_total[36s]))"
+        },
+        {
+          "id": "worker_up",
+          "value": 0,
+          "status": "ok",
+          "query": "min(up{service=\"message-worker\"})"
+        }
+      ]
+    }
+  },
+  "fault_diagnosis": {
+    "from": "2026-11-16T09:52:17.299Z",
+    "to": "2026-11-16T09:52:52.695Z",
+    "body": {
+      "request_id": "req-1794822772697-181",
+      "session_id": "relayim-operations",
+      "answer": {
+        "conclusion": [
+          {
+            "text": "路由消费者积压，存储消费者无积压，路由 Worker 抓取失败。证据支持优先检查 Worker 可用性；抓取失败也可能来自网络或监控配置，需核对进程状态。",
+            "evidence_ids": [
+              "route_lag",
+              "store_lag",
+              "worker_up"
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "id": "accepted",
+            "source_type": "metrics",
+            "source_name": "relayim-prometheus",
+            "content": "accepted = 14.399040063995734",
+            "metadata": {
+              "citation_id": "E1",
+              "metric_name": "accepted",
+              "observed_at": "2026-11-16T09:52:52.695Z",
+              "query": "sum(increase(relayim_message_publish_total{result=\"success\"}[36s]))",
+              "system_id": "relayim",
+              "timestamp": "2026-11-16T09:52:52Z",
+              "value": 14.399040063995734
+            }
+          },
+          {
+            "id": "connections",
+            "source_type": "metrics",
+            "source_name": "relayim-prometheus",
+            "content": "connections = 2",
+            "metadata": {
+              "citation_id": "E2",
+              "metric_name": "connections",
+              "observed_at": "2026-11-16T09:52:52.695Z",
+              "query": "sum(relayim_websocket_connections)",
+              "system_id": "relayim",
+              "timestamp": "2026-11-16T09:52:52Z",
+              "value": 2
+            }
+          },
+          {
+            "id": "publish_p95",
+            "source_type": "metrics",
+            "source_name": "relayim-prometheus",
+            "content": "publish_p95 = 24.25",
+            "metadata": {
+              "citation_id": "E3",
+              "metric_name": "publish_p95",
+              "observed_at": "2026-11-16T09:52:52.695Z",
+              "query": "(histogram_quantile(0.95,sum by(le)(rate(relayim_message_publish_duration_seconds_bucket[36s]))) * 1000) >= 0",
+              "system_id": "relayim",
+              "timestamp": "2026-11-16T09:52:52Z",
+              "value": 24.25
+            }
+          },
+          {
+            "id": "route_lag",
+            "source_type": "metrics",
+            "source_name": "relayim-prometheus",
+            "content": "route_lag = 12",
+            "metadata": {
+              "citation_id": "E4",
+              "metric_name": "route_lag",
+              "observed_at": "2026-11-16T09:52:52.695Z",
+              "query": "sum(clamp_min(kafka_consumergroup_lag{consumergroup=~\".*route.*\"}, 0))",
+              "system_id": "relayim",
+              "timestamp": "2026-11-16T09:52:52Z",
+              "value": 12
+            }
+          },
+          {
+            "id": "pending",
+            "source_type": "metrics",
+            "source_name": "relayim-prometheus",
+            "content": "pending = 0",
+            "metadata": {
+              "citation_id": "E5",
+              "metric_name": "pending",
+              "observed_at": "2026-11-16T09:52:52.695Z",
+              "query": "sum(relayim_redis_stream_pending)",
+              "system_id": "relayim",
+              "timestamp": "2026-11-16T09:52:52Z",
+              "value": 0
+            }
+          },
+          {
+            "id": "publish_errors",
+            "source_type": "metrics",
+            "source_name": "relayim-prometheus",
+            "content": "publish_errors = 0",
+            "metadata": {
+              "citation_id": "E6",
+              "metric_name": "publish_errors",
+              "observed_at": "2026-11-16T09:52:52.695Z",
+              "query": "(100 * (sum(rate(relayim_message_publish_total{result!=\"success\"}[36s])) or vector(0)) / sum(rate(relayim_message_publish_total[36s]))) >= 0",
+              "system_id": "relayim",
+              "timestamp": "2026-11-16T09:52:52Z",
+              "value": 0
+            }
+          },
+          {
+            "id": "store_lag",
+            "source_type": "metrics",
+            "source_name": "relayim-prometheus",
+            "content": "store_lag = 0",
+            "metadata": {
+              "citation_id": "E7",
+              "metric_name": "store_lag",
+              "observed_at": "2026-11-16T09:52:52.695Z",
+              "query": "sum(clamp_min(kafka_consumergroup_lag{consumergroup=~\".*store.*\"}, 0))",
+              "system_id": "relayim",
+              "timestamp": "2026-11-16T09:52:52Z",
+              "value": 0
+            }
+          },
+          {
+            "id": "stored",
+            "source_type": "metrics",
+            "source_name": "relayim-prometheus",
+            "content": "stored = 0",
+            "metadata": {
+              "citation_id": "E8",
+              "metric_name": "stored",
+              "observed_at": "2026-11-16T09:52:52.695Z",
+              "query": "sum(increase(relayim_message_store_total{result=\"success\"}[36s]))",
+              "system_id": "relayim",
+              "timestamp": "2026-11-16T09:52:52Z",
+              "value": 0
+            }
+          },
+          {
+            "id": "worker_up",
+            "source_type": "metrics",
+            "source_name": "relayim-prometheus",
+            "content": "worker_up = 0",
+            "metadata": {
+              "citation_id": "E9",
+              "metric_name": "worker_up",
+              "observed_at": "2026-11-16T09:52:52.695Z",
+              "query": "min(up{service=\"message-worker\"})",
+              "system_id": "relayim",
+              "timestamp": "2026-11-16T09:52:52Z",
+              "value": 0
+            }
+          }
+        ],
+        "inferences": null,
+        "recommendations": null,
+        "limitations": [
+          {
+            "code": "METRICS_ONLY",
+            "message": "确定性只读指标诊断。没有查询业务日志或 Trace，客户端投递结果需要实验报告核对。"
+          },
+          {
+            "code": "no_data",
+            "message": "queue_full: "
+          }
+        ]
+      },
+      "tool_runs": [
+        {
+          "tool": "query_metrics",
+          "success": true,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 1,
+          "warning_count": 0,
+          "evidence_ids": [
+            "accepted"
+          ],
+          "execution_status": "ok",
+          "data_status": "ok",
+          "fallback_used": false,
+          "normalized_args": "sum(increase(relayim_message_publish_total{result=\"success\"}[36s]))",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        },
+        {
+          "tool": "query_metrics",
+          "success": true,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 1,
+          "warning_count": 0,
+          "evidence_ids": [
+            "stored"
+          ],
+          "execution_status": "ok",
+          "data_status": "ok",
+          "fallback_used": false,
+          "normalized_args": "sum(increase(relayim_message_store_total{result=\"success\"}[36s]))",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        },
+        {
+          "tool": "query_metrics",
+          "success": true,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 1,
+          "warning_count": 0,
+          "evidence_ids": [
+            "publish_p95"
+          ],
+          "execution_status": "ok",
+          "data_status": "ok",
+          "fallback_used": false,
+          "normalized_args": "(histogram_quantile(0.95,sum by(le)(rate(relayim_message_publish_duration_seconds_bucket[36s]))) * 1000) >= 0",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        },
+        {
+          "tool": "query_metrics",
+          "success": true,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 1,
+          "warning_count": 0,
+          "evidence_ids": [
+            "publish_errors"
+          ],
+          "execution_status": "ok",
+          "data_status": "ok",
+          "fallback_used": false,
+          "normalized_args": "(100 * (sum(rate(relayim_message_publish_total{result!=\"success\"}[36s])) or vector(0)) / sum(rate(relayim_message_publish_total[36s]))) >= 0",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        },
+        {
+          "tool": "query_metrics",
+          "success": true,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 1,
+          "warning_count": 0,
+          "evidence_ids": [
+            "route_lag"
+          ],
+          "execution_status": "ok",
+          "data_status": "ok",
+          "fallback_used": false,
+          "normalized_args": "sum(clamp_min(kafka_consumergroup_lag{consumergroup=~\".*route.*\"}, 0))",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        },
+        {
+          "tool": "query_metrics",
+          "success": true,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 1,
+          "warning_count": 0,
+          "evidence_ids": [
+            "store_lag"
+          ],
+          "execution_status": "ok",
+          "data_status": "ok",
+          "fallback_used": false,
+          "normalized_args": "sum(clamp_min(kafka_consumergroup_lag{consumergroup=~\".*store.*\"}, 0))",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        },
+        {
+          "tool": "query_metrics",
+          "success": true,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 1,
+          "warning_count": 0,
+          "evidence_ids": [
+            "pending"
+          ],
+          "execution_status": "ok",
+          "data_status": "ok",
+          "fallback_used": false,
+          "normalized_args": "sum(relayim_redis_stream_pending)",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        },
+        {
+          "tool": "query_metrics",
+          "success": true,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 1,
+          "warning_count": 0,
+          "evidence_ids": [
+            "connections"
+          ],
+          "execution_status": "ok",
+          "data_status": "ok",
+          "fallback_used": false,
+          "normalized_args": "sum(relayim_websocket_connections)",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        },
+        {
+          "tool": "query_metrics",
+          "success": false,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 0,
+          "warning_count": 0,
+          "execution_status": "no_data",
+          "data_status": "no_data",
+          "fallback_used": false,
+          "normalized_args": "sum(increase(relayim_websocket_send_queue_full_total[36s]))",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        },
+        {
+          "tool": "query_metrics",
+          "success": true,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 1,
+          "warning_count": 0,
+          "evidence_ids": [
+            "worker_up"
+          ],
+          "execution_status": "ok",
+          "data_status": "ok",
+          "fallback_used": false,
+          "normalized_args": "min(up{service=\"message-worker\"})",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        }
+      ],
+      "trace_id": "",
+      "metadata": {
+        "external_llm_calls": 0,
+        "mode": "deterministic_metrics",
+        "service": "message-worker",
+        "system_id": "relayim",
+        "time_context": {
+          "from": "2026-11-16T09:52:17Z",
+          "to": "2026-11-16T09:52:52Z"
+        }
+      }
+    }
+  },
+  "fault_window": {
+    "from": "2026-11-16T09:52:17.299Z",
+    "to": "2026-11-16T09:52:52.667Z",
+    "service": "message-worker"
+  },
+  "recovery_seconds": 8.89,
+  "recovery_snapshot": {
+    "from": "2026-11-16T09:52:17.299Z",
+    "to": "2026-11-16T09:53:16.610Z",
+    "body": {
+      "system_id": "relayim",
+      "service": "message-worker",
+      "from": "2026-11-16T09:52:17.299Z",
+      "to": "2026-11-16T09:53:16.61Z",
+      "collected_at": "2026-11-16T09:53:16.652825Z",
+      "source": "prometheus",
+      "metrics": [
+        {
+          "id": "accepted",
+          "value": 14.400288005760114,
+          "status": "ok",
+          "query": "sum(increase(relayim_message_publish_total{result=\"success\"}[60s]))"
+        },
+        {
+          "id": "stored",
+          "value": 0,
+          "status": "ok",
+          "query": "sum(increase(relayim_message_store_total{result=\"success\"}[60s]))"
+        },
+        {
+          "id": "publish_p95",
+          "value": 24.25,
+          "status": "ok",
+          "query": "(histogram_quantile(0.95,sum by(le)(rate(relayim_message_publish_duration_seconds_bucket[60s]))) * 1000) >= 0"
+        },
+        {
+          "id": "publish_errors",
+          "value": 0,
+          "status": "ok",
+          "query": "(100 * (sum(rate(relayim_message_publish_total{result!=\"success\"}[60s])) or vector(0)) / sum(rate(relayim_message_publish_total[60s]))) >= 0"
+        },
+        {
+          "id": "route_lag",
+          "value": 0,
+          "status": "ok",
+          "query": "sum(clamp_min(kafka_consumergroup_lag{consumergroup=~\".*route.*\"}, 0))"
+        },
+        {
+          "id": "store_lag",
+          "value": 0,
+          "status": "ok",
+          "query": "sum(clamp_min(kafka_consumergroup_lag{consumergroup=~\".*store.*\"}, 0))"
+        },
+        {
+          "id": "pending",
+          "value": 0,
+          "status": "ok",
+          "query": "sum(relayim_redis_stream_pending)"
+        },
+        {
+          "id": "connections",
+          "value": 2,
+          "status": "ok",
+          "query": "sum(relayim_websocket_connections)"
+        },
+        {
+          "id": "queue_full",
+          "value": null,
+          "status": "no_data",
+          "query": "sum(increase(relayim_websocket_send_queue_full_total[60s]))"
+        },
+        {
+          "id": "worker_up",
+          "value": 1,
+          "status": "ok",
+          "query": "min(up{service=\"message-worker\"})"
+        }
+      ]
+    }
+  },
+  "recovery_diagnosis": {
+    "from": "2026-11-16T09:52:17.299Z",
+    "to": "2026-11-16T09:53:16.656Z",
+    "body": {
+      "request_id": "req-1794822796657-188",
+      "session_id": "relayim-operations",
+      "answer": {
+        "conclusion": [
+          {
+            "text": "路由积压已清空且 Worker 抓取正常。客户端最终是否收到消息仍需按消息 ID 核对。",
+            "evidence_ids": [
+              "route_lag",
+              "worker_up"
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "id": "accepted",
+            "source_type": "metrics",
+            "source_name": "relayim-prometheus",
+            "content": "accepted = 14.400288005760114",
+            "metadata": {
+              "citation_id": "E1",
+              "metric_name": "accepted",
+              "observed_at": "2026-11-16T09:53:16.656Z",
+              "query": "sum(increase(relayim_message_publish_total{result=\"success\"}[60s]))",
+              "system_id": "relayim",
+              "timestamp": "2026-11-16T09:53:16Z",
+              "value": 14.400288005760114
+            }
+          },
+          {
+            "id": "connections",
+            "source_type": "metrics",
+            "source_name": "relayim-prometheus",
+            "content": "connections = 2",
+            "metadata": {
+              "citation_id": "E2",
+              "metric_name": "connections",
+              "observed_at": "2026-11-16T09:53:16.656Z",
+              "query": "sum(relayim_websocket_connections)",
+              "system_id": "relayim",
+              "timestamp": "2026-11-16T09:53:16Z",
+              "value": 2
+            }
+          },
+          {
+            "id": "publish_p95",
+            "source_type": "metrics",
+            "source_name": "relayim-prometheus",
+            "content": "publish_p95 = 24.25",
+            "metadata": {
+              "citation_id": "E3",
+              "metric_name": "publish_p95",
+              "observed_at": "2026-11-16T09:53:16.656Z",
+              "query": "(histogram_quantile(0.95,sum by(le)(rate(relayim_message_publish_duration_seconds_bucket[60s]))) * 1000) >= 0",
+              "system_id": "relayim",
+              "timestamp": "2026-11-16T09:53:16Z",
+              "value": 24.25
+            }
+          },
+          {
+            "id": "worker_up",
+            "source_type": "metrics",
+            "source_name": "relayim-prometheus",
+            "content": "worker_up = 1",
+            "metadata": {
+              "citation_id": "E4",
+              "metric_name": "worker_up",
+              "observed_at": "2026-11-16T09:53:16.656Z",
+              "query": "min(up{service=\"message-worker\"})",
+              "system_id": "relayim",
+              "timestamp": "2026-11-16T09:53:16Z",
+              "value": 1
+            }
+          },
+          {
+            "id": "pending",
+            "source_type": "metrics",
+            "source_name": "relayim-prometheus",
+            "content": "pending = 0",
+            "metadata": {
+              "citation_id": "E5",
+              "metric_name": "pending",
+              "observed_at": "2026-11-16T09:53:16.656Z",
+              "query": "sum(relayim_redis_stream_pending)",
+              "system_id": "relayim",
+              "timestamp": "2026-11-16T09:53:16Z",
+              "value": 0
+            }
+          },
+          {
+            "id": "publish_errors",
+            "source_type": "metrics",
+            "source_name": "relayim-prometheus",
+            "content": "publish_errors = 0",
+            "metadata": {
+              "citation_id": "E6",
+              "metric_name": "publish_errors",
+              "observed_at": "2026-11-16T09:53:16.656Z",
+              "query": "(100 * (sum(rate(relayim_message_publish_total{result!=\"success\"}[60s])) or vector(0)) / sum(rate(relayim_message_publish_total[60s]))) >= 0",
+              "system_id": "relayim",
+              "timestamp": "2026-11-16T09:53:16Z",
+              "value": 0
+            }
+          },
+          {
+            "id": "route_lag",
+            "source_type": "metrics",
+            "source_name": "relayim-prometheus",
+            "content": "route_lag = 0",
+            "metadata": {
+              "citation_id": "E7",
+              "metric_name": "route_lag",
+              "observed_at": "2026-11-16T09:53:16.656Z",
+              "query": "sum(clamp_min(kafka_consumergroup_lag{consumergroup=~\".*route.*\"}, 0))",
+              "system_id": "relayim",
+              "timestamp": "2026-11-16T09:53:16Z",
+              "value": 0
+            }
+          },
+          {
+            "id": "store_lag",
+            "source_type": "metrics",
+            "source_name": "relayim-prometheus",
+            "content": "store_lag = 0",
+            "metadata": {
+              "citation_id": "E8",
+              "metric_name": "store_lag",
+              "observed_at": "2026-11-16T09:53:16.656Z",
+              "query": "sum(clamp_min(kafka_consumergroup_lag{consumergroup=~\".*store.*\"}, 0))",
+              "system_id": "relayim",
+              "timestamp": "2026-11-16T09:53:16Z",
+              "value": 0
+            }
+          },
+          {
+            "id": "stored",
+            "source_type": "metrics",
+            "source_name": "relayim-prometheus",
+            "content": "stored = 0",
+            "metadata": {
+              "citation_id": "E9",
+              "metric_name": "stored",
+              "observed_at": "2026-11-16T09:53:16.656Z",
+              "query": "sum(increase(relayim_message_store_total{result=\"success\"}[60s]))",
+              "system_id": "relayim",
+              "timestamp": "2026-11-16T09:53:16Z",
+              "value": 0
+            }
+          }
+        ],
+        "inferences": null,
+        "recommendations": null,
+        "limitations": [
+          {
+            "code": "METRICS_ONLY",
+            "message": "确定性只读指标诊断。没有查询业务日志或 Trace，客户端投递结果需要实验报告核对。"
+          },
+          {
+            "code": "no_data",
+            "message": "queue_full: "
+          }
+        ]
+      },
+      "tool_runs": [
+        {
+          "tool": "query_metrics",
+          "success": true,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 1,
+          "warning_count": 0,
+          "evidence_ids": [
+            "accepted"
+          ],
+          "execution_status": "ok",
+          "data_status": "ok",
+          "fallback_used": false,
+          "normalized_args": "sum(increase(relayim_message_publish_total{result=\"success\"}[60s]))",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        },
+        {
+          "tool": "query_metrics",
+          "success": true,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 1,
+          "warning_count": 0,
+          "evidence_ids": [
+            "stored"
+          ],
+          "execution_status": "ok",
+          "data_status": "ok",
+          "fallback_used": false,
+          "normalized_args": "sum(increase(relayim_message_store_total{result=\"success\"}[60s]))",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        },
+        {
+          "tool": "query_metrics",
+          "success": true,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 1,
+          "warning_count": 0,
+          "evidence_ids": [
+            "publish_p95"
+          ],
+          "execution_status": "ok",
+          "data_status": "ok",
+          "fallback_used": false,
+          "normalized_args": "(histogram_quantile(0.95,sum by(le)(rate(relayim_message_publish_duration_seconds_bucket[60s]))) * 1000) >= 0",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        },
+        {
+          "tool": "query_metrics",
+          "success": true,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 1,
+          "warning_count": 0,
+          "evidence_ids": [
+            "publish_errors"
+          ],
+          "execution_status": "ok",
+          "data_status": "ok",
+          "fallback_used": false,
+          "normalized_args": "(100 * (sum(rate(relayim_message_publish_total{result!=\"success\"}[60s])) or vector(0)) / sum(rate(relayim_message_publish_total[60s]))) >= 0",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        },
+        {
+          "tool": "query_metrics",
+          "success": true,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 1,
+          "warning_count": 0,
+          "evidence_ids": [
+            "route_lag"
+          ],
+          "execution_status": "ok",
+          "data_status": "ok",
+          "fallback_used": false,
+          "normalized_args": "sum(clamp_min(kafka_consumergroup_lag{consumergroup=~\".*route.*\"}, 0))",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        },
+        {
+          "tool": "query_metrics",
+          "success": true,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 1,
+          "warning_count": 0,
+          "evidence_ids": [
+            "store_lag"
+          ],
+          "execution_status": "ok",
+          "data_status": "ok",
+          "fallback_used": false,
+          "normalized_args": "sum(clamp_min(kafka_consumergroup_lag{consumergroup=~\".*store.*\"}, 0))",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        },
+        {
+          "tool": "query_metrics",
+          "success": true,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 1,
+          "warning_count": 0,
+          "evidence_ids": [
+            "pending"
+          ],
+          "execution_status": "ok",
+          "data_status": "ok",
+          "fallback_used": false,
+          "normalized_args": "sum(relayim_redis_stream_pending)",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        },
+        {
+          "tool": "query_metrics",
+          "success": true,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 1,
+          "warning_count": 0,
+          "evidence_ids": [
+            "connections"
+          ],
+          "execution_status": "ok",
+          "data_status": "ok",
+          "fallback_used": false,
+          "normalized_args": "sum(relayim_websocket_connections)",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        },
+        {
+          "tool": "query_metrics",
+          "success": false,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 0,
+          "warning_count": 0,
+          "execution_status": "no_data",
+          "data_status": "no_data",
+          "fallback_used": false,
+          "normalized_args": "sum(increase(relayim_websocket_send_queue_full_total[60s]))",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        },
+        {
+          "tool": "query_metrics",
+          "success": true,
+          "duration_ms": 0,
+          "elapsed_ms": 0,
+          "evidence_count": 1,
+          "warning_count": 0,
+          "evidence_ids": [
+            "worker_up"
+          ],
+          "execution_status": "ok",
+          "data_status": "ok",
+          "fallback_used": false,
+          "normalized_args": "min(up{service=\"message-worker\"})",
+          "service": "message-worker",
+          "deduplicated": false,
+          "retry_count": 0
+        }
+      ],
+      "trace_id": "",
+      "metadata": {
+        "external_llm_calls": 0,
+        "mode": "deterministic_metrics",
+        "service": "message-worker",
+        "system_id": "relayim",
+        "time_context": {
+          "from": "2026-11-16T09:52:17Z",
+          "to": "2026-11-16T09:53:16Z"
+        }
+      }
+    }
+  },
+  "received_message_ids": [
+    "2122266497014308864",
+    "2122266497014308864",
+    "2122266497123360768",
+    "2122266497207246848",
+    "2122266497278550016",
+    "2122266497341464576",
+    "2122266497408573440",
+    "2122266497484070912",
+    "2122266497559568384",
+    "2122266497630871552",
+    "2122266497706369024",
+    "2122266497773477888",
+    "2122266497848975360"
+  ],
+  "checks": {
+    "all_persisted": true,
+    "no_delivery_during_fault": true,
+    "all_delivered_after_recovery": true,
+    "no_duplicate_delivery": false,
+    "route_diagnosis": true
+  },
+  "failure_reason": "recovery assertions failed",
+  "received_frames": [
+    {
+      "at": "2026-11-16T09:52:05.103Z",
+      "event_type": "relayim.message.accepted",
+      "event_id": "message-event-2122266445713776641",
+      "message_id": "2122266445713776640"
+    },
+    {
+      "at": "2026-11-16T09:52:52.754Z",
+      "event_type": "relayim.message.accepted",
+      "event_id": "message-event-2122266497018503168",
+      "message_id": "2122266497014308864"
+    },
+    {
+      "at": "2026-11-16T09:52:58.517Z",
+      "event_type": "relayim.message.accepted",
+      "event_id": "message-event-2122266497018503168",
+      "message_id": "2122266497014308864"
+    },
+    {
+      "at": "2026-11-16T09:52:58.518Z",
+      "event_type": "relayim.message.accepted",
+      "event_id": "message-event-2122266497123360769",
+      "message_id": "2122266497123360768"
+    },
+    {
+      "at": "2026-11-16T09:52:58.519Z",
+      "event_type": "relayim.message.accepted",
+      "event_id": "message-event-2122266497207246849",
+      "message_id": "2122266497207246848"
+    },
+    {
+      "at": "2026-11-16T09:52:58.520Z",
+      "event_type": "relayim.message.accepted",
+      "event_id": "message-event-2122266497278550017",
+      "message_id": "2122266497278550016"
+    },
+    {
+      "at": "2026-11-16T09:52:58.520Z",
+      "event_type": "relayim.message.accepted",
+      "event_id": "message-event-2122266497341464577",
+      "message_id": "2122266497341464576"
+    },
+    {
+      "at": "2026-11-16T09:52:58.521Z",
+      "event_type": "relayim.message.accepted",
+      "event_id": "message-event-2122266497412767744",
+      "message_id": "2122266497408573440"
+    },
+    {
+      "at": "2026-11-16T09:52:58.522Z",
+      "event_type": "relayim.message.accepted",
+      "event_id": "message-event-2122266497484070913",
+      "message_id": "2122266497484070912"
+    },
+    {
+      "at": "2026-11-16T09:52:58.522Z",
+      "event_type": "relayim.message.accepted",
+      "event_id": "message-event-2122266497559568385",
+      "message_id": "2122266497559568384"
+    },
+    {
+      "at": "2026-11-16T09:52:58.523Z",
+      "event_type": "relayim.message.accepted",
+      "event_id": "message-event-2122266497630871553",
+      "message_id": "2122266497630871552"
+    },
+    {
+      "at": "2026-11-16T09:52:58.523Z",
+      "event_type": "relayim.message.accepted",
+      "event_id": "message-event-2122266497706369025",
+      "message_id": "2122266497706369024"
+    },
+    {
+      "at": "2026-11-16T09:52:58.524Z",
+      "event_type": "relayim.message.accepted",
+      "event_id": "message-event-2122266497777672192",
+      "message_id": "2122266497773477888"
+    },
+    {
+      "at": "2026-11-16T09:52:58.524Z",
+      "event_type": "relayim.message.accepted",
+      "event_id": "message-event-2122266497848975361",
+      "message_id": "2122266497848975360"
+    }
+  ],
+  "stream_commands": [
+    {
+      "at": "1794822725.102117",
+      "command": "xadd",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b",
+      "message_id": "2122266445713776640"
+    },
+    {
+      "at": "1794822725.102656",
+      "command": "XACK",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822725.102682",
+      "command": "XDEL",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822728.203389",
+      "command": "xautoclaim",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822729.227773",
+      "command": "xautoclaim",
+      "stream": "watchops-relayim:realtime:deliver:realtime-a"
+    },
+    {
+      "at": "1794822733.283867",
+      "command": "xautoclaim",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822734.302364",
+      "command": "xautoclaim",
+      "stream": "watchops-relayim:realtime:deliver:realtime-a"
+    },
+    {
+      "at": "1794822738.358862",
+      "command": "xautoclaim",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822739.378302",
+      "command": "xautoclaim",
+      "stream": "watchops-relayim:realtime:deliver:realtime-a"
+    },
+    {
+      "at": "1794822743.442486",
+      "command": "xautoclaim",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822744.455888",
+      "command": "xautoclaim",
+      "stream": "watchops-relayim:realtime:deliver:realtime-a"
+    },
+    {
+      "at": "1794822748.536018",
+      "command": "xautoclaim",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822749.553883",
+      "command": "xautoclaim",
+      "stream": "watchops-relayim:realtime:deliver:realtime-a"
+    },
+    {
+      "at": "1794822753.621341",
+      "command": "xautoclaim",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822754.637021",
+      "command": "xautoclaim",
+      "stream": "watchops-relayim:realtime:deliver:realtime-a"
+    },
+    {
+      "at": "1794822758.715759",
+      "command": "xautoclaim",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822759.733721",
+      "command": "xautoclaim",
+      "stream": "watchops-relayim:realtime:deliver:realtime-a"
+    },
+    {
+      "at": "1794822763.799528",
+      "command": "xautoclaim",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822764.818462",
+      "command": "xautoclaim",
+      "stream": "watchops-relayim:realtime:deliver:realtime-a"
+    },
+    {
+      "at": "1794822768.883779",
+      "command": "xautoclaim",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822769.904254",
+      "command": "xautoclaim",
+      "stream": "watchops-relayim:realtime:deliver:realtime-a"
+    },
+    {
+      "at": "1794822772.748357",
+      "command": "xadd",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b",
+      "message_id": "2122266497014308864"
+    },
+    {
+      "at": "1794822772.749185",
+      "command": "XACK",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822772.749202",
+      "command": "XDEL",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822774.776955",
+      "command": "xautoclaim",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822774.981660",
+      "command": "xautoclaim",
+      "stream": "watchops-relayim:realtime:deliver:realtime-a"
+    },
+    {
+      "at": "1794822778.516429",
+      "command": "xadd",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b",
+      "message_id": "2122266497014308864"
+    },
+    {
+      "at": "1794822778.516722",
+      "command": "XACK",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822778.516731",
+      "command": "XDEL",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822778.517287",
+      "command": "xadd",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b",
+      "message_id": "2122266497123360768"
+    },
+    {
+      "at": "1794822778.517597",
+      "command": "XACK",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822778.517611",
+      "command": "XDEL",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822778.518375",
+      "command": "xadd",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b",
+      "message_id": "2122266497207246848"
+    },
+    {
+      "at": "1794822778.518494",
+      "command": "XACK",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822778.518497",
+      "command": "XDEL",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822778.518950",
+      "command": "xadd",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b",
+      "message_id": "2122266497278550016"
+    },
+    {
+      "at": "1794822778.519048",
+      "command": "XACK",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822778.519051",
+      "command": "XDEL",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822778.519628",
+      "command": "xadd",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b",
+      "message_id": "2122266497341464576"
+    },
+    {
+      "at": "1794822778.519794",
+      "command": "XACK",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822778.519799",
+      "command": "XDEL",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822778.520294",
+      "command": "xadd",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b",
+      "message_id": "2122266497408573440"
+    },
+    {
+      "at": "1794822778.520445",
+      "command": "XACK",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822778.520448",
+      "command": "XDEL",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822778.520800",
+      "command": "xadd",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b",
+      "message_id": "2122266497484070912"
+    },
+    {
+      "at": "1794822778.520916",
+      "command": "XACK",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822778.520918",
+      "command": "XDEL",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822778.521358",
+      "command": "xadd",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b",
+      "message_id": "2122266497559568384"
+    },
+    {
+      "at": "1794822778.521467",
+      "command": "XACK",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822778.521469",
+      "command": "XDEL",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822778.521892",
+      "command": "xadd",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b",
+      "message_id": "2122266497630871552"
+    },
+    {
+      "at": "1794822778.522021",
+      "command": "XACK",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822778.522023",
+      "command": "XDEL",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822778.522428",
+      "command": "xadd",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b",
+      "message_id": "2122266497706369024"
+    },
+    {
+      "at": "1794822778.522538",
+      "command": "XACK",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822778.522540",
+      "command": "XDEL",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822778.522925",
+      "command": "xadd",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b",
+      "message_id": "2122266497773477888"
+    },
+    {
+      "at": "1794822778.523012",
+      "command": "XACK",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822778.523014",
+      "command": "XDEL",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822778.523402",
+      "command": "xadd",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b",
+      "message_id": "2122266497848975360"
+    },
+    {
+      "at": "1794822778.523532",
+      "command": "XACK",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822778.523534",
+      "command": "XDEL",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822780.067947",
+      "command": "xautoclaim",
+      "stream": "watchops-relayim:realtime:deliver:realtime-a"
+    },
+    {
+      "at": "1794822780.576664",
+      "command": "xautoclaim",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822785.158367",
+      "command": "xautoclaim",
+      "stream": "watchops-relayim:realtime:deliver:realtime-a"
+    },
+    {
+      "at": "1794822785.665051",
+      "command": "xautoclaim",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822790.240035",
+      "command": "xautoclaim",
+      "stream": "watchops-relayim:realtime:deliver:realtime-a"
+    },
+    {
+      "at": "1794822790.827527",
+      "command": "xautoclaim",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    },
+    {
+      "at": "1794822795.398921",
+      "command": "xautoclaim",
+      "stream": "watchops-relayim:realtime:deliver:realtime-a"
+    },
+    {
+      "at": "1794822795.905265",
+      "command": "xautoclaim",
+      "stream": "watchops-relayim:realtime:deliver:realtime-b"
+    }
+  ],
+  "finished_at": "2026-11-16T09:53:16.666Z"
+}

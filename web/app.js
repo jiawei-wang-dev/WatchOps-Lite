@@ -169,13 +169,18 @@ function bindNavigation() {
 }
 
 function activateTab(name) {
+  document.querySelector(".app-shell").classList.toggle("overview-mode", ["overview","investigations","monitoring","experiments"].includes(name));
   document.querySelectorAll(".nav-item").forEach((button) => {
-    button.classList.toggle("active", button.dataset.tab === name);
+    const active = button.dataset.tab === name;
+    button.classList.toggle("active", active);
+    if (active) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
   });
   document.querySelectorAll(".tab-panel").forEach((panel) => {
     panel.classList.toggle("active", panel.id === `tab-${name}`);
   });
   window.scrollTo({ top: 0, behavior: "smooth" });
+  window.WatchOpsOperations?.onTab(name);
 }
 
 function bindActions() {

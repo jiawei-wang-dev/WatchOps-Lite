@@ -38,28 +38,36 @@ func (d Duration) Value() time.Duration {
 	return time.Duration(d)
 }
 
+type OperationsTarget struct {
+	PrometheusURL    string `json:"prometheus_url"`
+	GrafanaURL       string `json:"grafana_url"`
+	LogFile          string `json:"log_file"`
+	InvestigationDir string `json:"investigation_dir"`
+}
+
 type Config struct {
-	Server         ServerConfig         `json:"server"`
-	Log            LogConfig            `json:"log"`
-	Redis          RedisConfig          `json:"redis"`
-	Session        SessionConfig        `json:"session"`
-	Summary        SummaryConfig        `json:"summary"`
-	Elasticsearch  ElasticsearchConfig  `json:"elasticsearch"`
-	Knowledge      KnowledgeConfig      `json:"knowledge"`
-	Embedding      EmbeddingConfig      `json:"embedding"`
-	Rerank         RerankConfig         `json:"rerank"`
-	Logs           LogsConfig           `json:"logs"`
-	Metrics        MetricsConfig        `json:"metrics"`
-	MCP            MCPConfig            `json:"mcp"`
-	Traces         TracesConfig         `json:"traces"`
-	MySQL          MySQLConfig          `json:"mysql"`
-	LongTermMemory LongTermMemoryConfig `json:"long_term_memory"`
-	Agent          AgentConfig          `json:"agent"`
-	MultiAgent     MultiAgentConfig     `json:"multi_agent"`
-	Intent         IntentConfig         `json:"intent"`
-	LLM            LLMConfig            `json:"llm"`
-	Telemetry      TelemetryConfig      `json:"telemetry"`
-	RuntimeMetrics RuntimeMetricsConfig `json:"runtime_metrics"`
+	Operations     map[string]OperationsTarget `json:"operations"`
+	Server         ServerConfig                `json:"server"`
+	Log            LogConfig                   `json:"log"`
+	Redis          RedisConfig                 `json:"redis"`
+	Session        SessionConfig               `json:"session"`
+	Summary        SummaryConfig               `json:"summary"`
+	Elasticsearch  ElasticsearchConfig         `json:"elasticsearch"`
+	Knowledge      KnowledgeConfig             `json:"knowledge"`
+	Embedding      EmbeddingConfig             `json:"embedding"`
+	Rerank         RerankConfig                `json:"rerank"`
+	Logs           LogsConfig                  `json:"logs"`
+	Metrics        MetricsConfig               `json:"metrics"`
+	MCP            MCPConfig                   `json:"mcp"`
+	Traces         TracesConfig                `json:"traces"`
+	MySQL          MySQLConfig                 `json:"mysql"`
+	LongTermMemory LongTermMemoryConfig        `json:"long_term_memory"`
+	Agent          AgentConfig                 `json:"agent"`
+	MultiAgent     MultiAgentConfig            `json:"multi_agent"`
+	Intent         IntentConfig                `json:"intent"`
+	LLM            LLMConfig                   `json:"llm"`
+	Telemetry      TelemetryConfig             `json:"telemetry"`
+	RuntimeMetrics RuntimeMetricsConfig        `json:"runtime_metrics"`
 }
 
 type ServerConfig struct {
