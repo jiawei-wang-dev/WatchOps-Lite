@@ -1,0 +1,61 @@
+name: watchops-chat
+services:
+  app:
+    image: "${WATCHOPS_CHAT_IMAGE:-watchops-lite:relayim-chat}"
+    build: .
+    environment:
+      WATCHOPS_LLM_API_KEY: "${WATCHOPS_LLM_API_KEY:-}"
+      WATCHOPS_LLM_ENABLED: "${WATCHOPS_LLM_ENABLED:-false}"
+      WATCHOPS_LLM_MODEL: "${WATCHOPS_LLM_MODEL:-Qwen/Qwen3-8B}"
+    ports:
+      - "127.0.0.1:${WATCHOPS_CHAT_PORT:-8088}:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - "${WATCHOPS_CHAT_CONFIG:-./configs/relayim-chat.json}:/app/configs/relayim-chat.json:ro"
+      - investigations:/app/var
+      - ./tmp/operations:/app/logs:ro
+      - ./data/experiments:/app/data/experiments:ro
+    depends_on:
+      redis:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/watchops", "-healthcheck"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 30s
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: [/tmp]
+  redis:
+    image: redis:7.4.9-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: ["sessions:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 2s
+      retries: 20
+    restart: unless-stopped
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.2.6
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+    volumes: ["runbooks:/usr/share/elasticsearch/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9200/_cluster/health >/dev/null"]
+      interval: 10s
+      timeout: 4s
+      retries: 30
+    restart: unless-stopped
+volumes:
+  sessions:
+  runbooks:
+  investigations:

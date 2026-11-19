@@ -13,6 +13,14 @@ type searcherStub struct {
 	err    error
 }
 
+func TestKnowledgeLiveModeNeverFallsBackToMock(t *testing.T) {
+	tool := NewSearchToolWithoutFallback(searcherStub{err: errors.New("offline")}, 0)
+	result, err := tool.Execute(context.Background(), Input{Query: "message-worker runbook", TopK: 3})
+	if err == nil || len(result.Evidence) != 0 || result.Metadata["mode"] == "mock_fallback" {
+		t.Fatalf("%+v %v", result, err)
+	}
+}
+
 type queryCapturingSearcher struct {
 	request retrievalknowledge.RetrievalRequest
 }

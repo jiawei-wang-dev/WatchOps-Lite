@@ -3,7 +3,7 @@ package bootstrap
 import (
 	"context"
 	"errors"
-	"github.com/jiawei-wang-dev/WatchOps-Lite/internal/application/operations"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -11,6 +11,7 @@ import (
 
 	agenteino "github.com/jiawei-wang-dev/WatchOps-Lite/internal/agent/eino"
 	applicationchat "github.com/jiawei-wang-dev/WatchOps-Lite/internal/application/chat"
+	"github.com/jiawei-wang-dev/WatchOps-Lite/internal/application/operations"
 	"github.com/jiawei-wang-dev/WatchOps-Lite/internal/config"
 	"github.com/jiawei-wang-dev/WatchOps-Lite/internal/eval"
 	"github.com/jiawei-wang-dev/WatchOps-Lite/internal/feedback"
@@ -43,6 +44,15 @@ type App struct {
 // stores, tools, agents, and transports are wired here so feature packages can
 // stay focused on domain behavior instead of hidden global dependencies.
 func New(cfg config.Config, logger *slog.Logger) (*App, error) {
+	operationsService, err := operations.New(cfg.Operations)
+	if err != nil {
+		return nil, err
+	}
+	liveTarget, liveChat := cfg.Operations["relayim"]
+	liveChat = liveChat && liveTarget.ChatEnabled
+	if liveChat && !cfg.Elasticsearch.Enabled {
+		return nil, errors.New("RelayIM live chat requires real Elasticsearch Runbook retrieval")
+	}
 	var metricsHandler http.Handler
 	runtimemetrics.SetDefault(nil)
 	if cfg.RuntimeMetrics.Enabled {
@@ -108,6 +118,16 @@ func New(cfg config.Config, logger *slog.Logger) (*App, error) {
 			logger.Warn("Elasticsearch knowledge index is not ready; startup will continue", "error", err)
 		}
 		cancel()
+	}
+	var chatKnowledge applicationchat.KnowledgeRetriever = knowledgeService
+	if liveChat {
+		seedContext, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+		err := operations.SeedRunbooks(seedContext, knowledgeService, liveTarget.RunbookDir)
+		cancel()
+		if err != nil {
+			return nil, err
+		}
+		chatKnowledge = operations.RunbookRetriever{Service: knowledgeService}
 	}
 
 	var logsSearcher *retrievallogs.Service
@@ -222,6 +242,17 @@ func New(cfg config.Config, logger *slog.Logger) (*App, error) {
 		toolConfig.KnowledgeSearcher = knowledgeService
 		toolConfig.KnowledgeTimeout = cfg.Elasticsearch.RequestTimeout.Value()
 	}
+	if liveChat {
+		toolConfig.DisableMocks = true
+		toolConfig.RuntimeOverrides, err = operationsService.ChatRuntimes()
+		if err != nil {
+			if closeErr := elasticsearchClient.Close(context.Background()); closeErr != nil {
+				err = errors.Join(err, fmt.Errorf("close Runbook client: %w", closeErr))
+			}
+			return nil, err
+		}
+		toolConfig.KnowledgeSearcher = operations.RunbookRetriever{Service: knowledgeService}
+	}
 	tools, err := agenteino.BuildMockToolsWithConfig(toolConfig)
 	if err != nil {
 		if elasticsearchClient != nil {
@@ -258,7 +289,9 @@ func New(cfg config.Config, logger *slog.Logger) (*App, error) {
 	var mysqlClient *mysqlplatform.Client
 	feedbackStore := feedback.Store(feedback.UnavailableStore{})
 	evalStore := eval.Store(eval.UnavailableStore{})
-	var longTermMemoryService *longterm.Service
+	// Keep the optional dependency a nil interface when MySQL is disabled;
+	// a typed nil *Service would pass downstream nil checks and panic on Search.
+	var longTermMemoryService longterm.Store
 	var profileLoader profile.Loader
 	// MySQL is optional for the demo path: unavailable stores preserve public API
 	// behavior while surfacing degraded feedback/eval/memory capability.
@@ -388,11 +421,14 @@ func New(cfg config.Config, logger *slog.Logger) (*App, error) {
 			LongTermMemory:     longTermMemoryService,
 			LongTermMemoryTopK: cfg.LongTermMemory.TopK,
 			ProfileLoader:      profileLoader,
-			KnowledgeRetriever: knowledgeService,
+			KnowledgeRetriever: chatKnowledge,
 			PreRAGTopK:         cfg.Knowledge.FinalTopK,
 			IntentRecognizer:   sharedIntentRecognizer,
 		},
 	)
+	if err := chatService.InitializationError(); err != nil {
+		return nil, fmt.Errorf("initialize chat graph: %w", err)
+	}
 	evidenceAgent, err := multiagent.NewEvidenceAgent(
 		context.Background(),
 		tools,
@@ -438,10 +474,6 @@ func New(cfg config.Config, logger *slog.Logger) (*App, error) {
 		feedbackService,
 		newEvalCaseExecutor(chatService),
 	)
-	if err != nil {
-		return nil, err
-	}
-	operationsService, err := operations.New(cfg.Operations)
 	if err != nil {
 		return nil, err
 	}

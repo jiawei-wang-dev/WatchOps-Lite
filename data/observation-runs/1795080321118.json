@@ -1,0 +1,92 @@
+{
+  "mode": "normal",
+  "status": "passed",
+  "started_at": "2026-11-19T09:24:35.124Z",
+  "enqueue_trace_truncated": false,
+  "message_ids": [
+    "2123346691280084992",
+    "2123346783684796416"
+  ],
+  "requested": 2,
+  "accepted": 2,
+  "persisted": 2,
+  "unique_delivered": 2,
+  "missing": 0,
+  "duplicates": 0,
+  "observation_snapshot": {
+    "system_id": "relayim",
+    "service": "message-worker",
+    "from": "2026-11-19T09:24:15.124Z",
+    "to": "2026-11-19T09:25:21.075Z",
+    "collected_at": "2026-11-19T09:25:21.114807925Z",
+    "source": "prometheus",
+    "metrics": [
+      {
+        "id": "accepted",
+        "value": 2.640052801056021,
+        "status": "ok",
+        "query": "sum(increase(relayim_message_publish_total{result=\"success\"}[66s]))"
+      },
+      {
+        "id": "stored",
+        "value": 2.640052801056021,
+        "status": "ok",
+        "query": "sum(increase(relayim_message_store_total{result=\"success\"}[66s]))"
+      },
+      {
+        "id": "publish_p95",
+        "value": 24.25,
+        "status": "ok",
+        "query": "(histogram_quantile(0.95,sum by(le)(rate(relayim_message_publish_duration_seconds_bucket[66s]))) * 1000) >= 0"
+      },
+      {
+        "id": "publish_errors",
+        "value": 0,
+        "status": "ok",
+        "query": "(100 * (sum(rate(relayim_message_publish_total{result!=\"success\"}[66s])) or vector(0)) / sum(rate(relayim_message_publish_total[66s]))) >= 0"
+      },
+      {
+        "id": "route_lag",
+        "value": 0,
+        "status": "ok",
+        "query": "sum(clamp_min(kafka_consumergroup_lag{consumergroup=~\".*route.*\"}, 0))"
+      },
+      {
+        "id": "store_lag",
+        "value": 0,
+        "status": "ok",
+        "query": "sum(clamp_min(kafka_consumergroup_lag{consumergroup=~\".*store.*\"}, 0))"
+      },
+      {
+        "id": "pending",
+        "value": 0,
+        "status": "ok",
+        "query": "sum(relayim_redis_stream_pending)"
+      },
+      {
+        "id": "connections",
+        "value": 2,
+        "status": "ok",
+        "query": "sum(relayim_websocket_connections)"
+      },
+      {
+        "id": "queue_full",
+        "value": null,
+        "status": "no_data",
+        "query": "sum(increase(relayim_websocket_send_queue_full_total[66s]))"
+      },
+      {
+        "id": "worker_up",
+        "value": 1,
+        "status": "ok",
+        "query": "min(up{service=\"message-worker\"})"
+      }
+    ]
+  },
+  "delivery_counts": {
+    "2123346691280084992": 1,
+    "2123346783684796416": 1
+  },
+  "enqueue_events": [],
+  "finished_at": "2026-11-19T09:25:21.118Z"
+}

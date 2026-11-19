@@ -39,6 +39,8 @@ func (d Duration) Value() time.Duration {
 }
 
 type OperationsTarget struct {
+	ChatEnabled      bool   `json:"chat_enabled"`
+	RunbookDir       string `json:"runbook_dir"`
 	PrometheusURL    string `json:"prometheus_url"`
 	GrafanaURL       string `json:"grafana_url"`
 	LogFile          string `json:"log_file"`
@@ -222,13 +224,15 @@ type IntentConfig struct {
 }
 
 type LLMConfig struct {
-	Enabled        bool     `json:"enabled"`
-	Provider       string   `json:"provider"`
-	BaseURL        string   `json:"base_url"`
-	APIKeyEnv      string   `json:"api_key_env"`
-	Model          string   `json:"model"`
-	Temperature    float64  `json:"temperature"`
-	RequestTimeout Duration `json:"request_timeout"`
+	MaxTokens       int      `json:"max_tokens"`
+	DisableThinking bool     `json:"disable_thinking"`
+	Enabled         bool     `json:"enabled"`
+	Provider        string   `json:"provider"`
+	BaseURL         string   `json:"base_url"`
+	APIKeyEnv       string   `json:"api_key_env"`
+	Model           string   `json:"model"`
+	Temperature     float64  `json:"temperature"`
+	RequestTimeout  Duration `json:"request_timeout"`
 }
 
 type TelemetryConfig struct {
@@ -826,6 +830,9 @@ func splitCommaSeparated(value string) []string {
 }
 
 func (cfg Config) Validate() error {
+	if cfg.LLM.MaxTokens < 0 || cfg.LLM.MaxTokens > 8192 {
+		return errors.New("llm.max_tokens must be between 0 and 8192")
+	}
 	if strings.TrimSpace(cfg.Server.Address) == "" {
 		return errors.New("server.address is required")
 	}
@@ -963,8 +970,12 @@ func (cfg Config) Validate() error {
 	}
 	switch strings.ToLower(strings.TrimSpace(cfg.Logs.Backend)) {
 	case "mock", "elasticsearch":
+	case "relayim":
+		if !cfg.Operations["relayim"].ChatEnabled {
+			return errors.New("logs relayim backend requires operations.relayim.chat_enabled")
+		}
 	default:
-		return errors.New("logs.backend must be mock or elasticsearch")
+		return errors.New("logs.backend must be mock, elasticsearch, or configured relayim")
 	}
 	if strings.TrimSpace(cfg.Logs.Index) == "" {
 		return errors.New("logs.index is required")
@@ -974,8 +985,12 @@ func (cfg Config) Validate() error {
 	}
 	switch strings.ToLower(strings.TrimSpace(cfg.Metrics.Backend)) {
 	case "mock", "prometheus":
+	case "relayim":
+		if !cfg.Operations["relayim"].ChatEnabled {
+			return errors.New("metrics relayim backend requires operations.relayim.chat_enabled")
+		}
 	default:
-		return errors.New("metrics.backend must be mock or prometheus")
+		return errors.New("metrics.backend must be mock, prometheus, or configured relayim")
 	}
 	if strings.TrimSpace(cfg.Metrics.BaseURL) == "" {
 		return errors.New("metrics.base_url is required")
@@ -1001,9 +1016,9 @@ func (cfg Config) Validate() error {
 		return errors.New("mcp.timeout must be greater than zero")
 	}
 	switch strings.ToLower(strings.TrimSpace(cfg.Traces.Backend)) {
-	case "mock", "jaeger":
+	case "mock", "jaeger", "disabled":
 	default:
-		return errors.New("traces.backend must be mock or jaeger")
+		return errors.New("traces.backend must be mock, jaeger, or disabled")
 	}
 	if strings.TrimSpace(cfg.Traces.BaseURL) == "" {
 		return errors.New("traces.base_url is required")

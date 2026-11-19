@@ -29,8 +29,12 @@
           <button class="nav-item" type="button" data-tab="chat">
             <span class="nav-icon">C</span><span data-i18n="nav.chat">对话诊断</span>
           </button>
-          <button class="nav-item" type="button" data-tab="investigations"><span class="nav-icon">⌕</span><span>调查记录</span></button>
           <button class="nav-item" type="button" data-tab="monitoring"><span class="nav-icon">▦</span><span>监控看板</span></button>
+        </nav>
+        <details class="workspace-tools">
+          <summary data-i18n="nav.more">更多工具</summary>
+          <nav class="nav-list workspace-tools-list" aria-label="Additional console tools">
+          <button class="nav-item" type="button" data-tab="investigations"><span class="nav-icon">⌕</span><span>调查记录</span></button>
           <button class="nav-item" type="button" data-tab="experiments"><span class="nav-icon">⇄</span><span>故障实验</span></button>
           <button class="nav-item" type="button" data-tab="stream">
             <span class="nav-icon">S</span><span data-i18n="nav.stream">流式执行轨迹</span>
@@ -44,7 +48,8 @@
           <button class="nav-item" type="button" data-tab="eval">
             <span class="nav-icon">F</span><span data-i18n="nav.eval">评测 / 反馈</span>
           </button>
-        </nav>
+          </nav>
+        </details>
 
         <div class="sidebar-context">
           <p class="eyebrow" data-i18n="context.latest">最近上下文</p>
@@ -66,7 +71,7 @@
 
       <main class="main-workspace">
         <header class="page-header">
-          <span class="ops-breadcrumb" data-i18n="ops.breadcrumb">运维工作台　/　服务总览</span>
+          <span class="ops-breadcrumb" id="workspace-breadcrumb">运维工作台　/　服务总览</span>
           <div class="hero-top-row">
             <div class="hero-copy">
               <h1 data-i18n="header.title">WatchOps-Lite</h1>
@@ -78,7 +83,8 @@
               <button class="language-button" type="button" data-lang="en" aria-pressed="false">English</button>
             </div>
           </div>
-          <div class="runtime-status-area">
+          <details class="runtime-status-area">
+            <summary data-i18n="nav.runtime">运行状态与诊断能力</summary>
             <div id="runtime-status-cluster" class="status-cluster" aria-label="Runtime capabilities">
               <span id="status-eino" class="status-pill unknown"><i></i><span><b>Eino Graph</b><small data-i18n="status.unknown">状态未知</small></span></span>
               <span id="status-tools" class="status-pill unknown"><i></i><span><b>Tool Runtime</b><small data-i18n="status.unknown">状态未知</small></span></span>
@@ -96,7 +102,7 @@
                 <li data-i18n="status.help_action">请先执行一次 Chat 或流式排查后查看状态。</li>
               </ul>
             </details>
-          </div>
+          </details>
         </header>
 
         <div class="workspace-context" id="workspace-context" hidden>
@@ -148,6 +154,8 @@
           </div>
 
           <div class="card input-card">
+            <details class="chat-options">
+              <summary data-i18n="nav.chat_options">会话与执行设置</summary>
             <div class="mode-selector" role="group" aria-label="Agent execution mode">
               <div>
                 <span class="field-label" data-i18n="multi.mode_label">执行模式</span>
@@ -162,9 +170,15 @@
               <label for="session-id" data-i18n="chat.session_id">Session ID</label>
               <input id="session-id" type="text" value="demo-console-session" autocomplete="off">
             </div>
+            </details>
             <div class="form-row">
               <label for="message" data-i18n="chat.question">可靠性问题</label>
               <textarea id="message" rows="4" data-i18n-placeholder="chat.question_placeholder">过去 20 分钟 checkout 服务错误率为什么升高？</textarea>
+              <div id="live-chat-note" class="inline-note" hidden>RelayIM 真实数据工具已启用，禁用 mock 回退。模型或工具不可用时会明确降级。
+                <p id="chat-window-note">聊天默认查询最近 20 分钟。</p>
+                <button type="button" class="button secondary" id="live-chat-prefill">填写 RelayIM 排障问题</button>
+                <button type="button" class="button secondary" id="live-chat-reset-window">恢复滚动窗口</button>
+              </div>
             </div>
             <div class="preset-block">
               <span class="field-label" data-i18n="chat.presets">预设排查问题</span>
@@ -184,6 +198,7 @@
               <button id="send-stream" class="button secondary" type="button">
                 <span class="button-label" data-i18n="chat.stream">流式排查</span>
               </button>
+              <button class="button secondary" type="button" data-open-tab="evidence" data-i18n="nav.evidence">证据</button>
             </div>
           </div>
 
@@ -211,12 +226,7 @@
               </div>
               <span id="response-status" class="badge neutral" data-i18n="chat.waiting">等待中</span>
             </div>
-            <div id="response-summary" class="metric-grid">
-              <article><span data-i18n="common.evidence">证据</span><strong>0</strong></article>
-              <article><span data-i18n="common.tool_runs">工具调用</span><strong>0</strong></article>
-              <article><span data-i18n="common.inferences">推断</span><strong>0</strong></article>
-              <article><span data-i18n="common.limitations">局限性</span><strong>0</strong></article>
-            </div>
+            <div id="response-summary" class="result-counts" hidden></div>
             <div id="chat-response" class="empty-state">
               <div class="empty-icon">↗</div>
               <h4 data-i18n="chat.empty_title">请先发起一次对话诊断</h4>

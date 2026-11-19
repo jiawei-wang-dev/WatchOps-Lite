@@ -8,12 +8,12 @@ import { pathToFileURL } from "node:url";
 const exec = promisify(execFile);
 const sources = ["kafka", "relayim-message-worker", "relayim-realtime-a", "relayim-realtime-b"];
 
-export function parseLine(line, source) {
+export function parseLine(line, source, project = "watchops-relayim") {
   const match = line.match(/^(\S+)\s+(.*)$/);
   if (!match || !Number.isFinite(Date.parse(match[1]))) return null;
   const timestamp = new Date(match[1]).toISOString();
   let event, level = "info", message;
-  const attributes = { container: "watchops-relayim-" + source + "-1" };
+  const attributes = { container: project + "-" + source + "-1" };
   const raw = match[2];
   if (source === "kafka") {
     if (!raw.includes("relayim-message-route-v1")) return null;
@@ -65,10 +65,11 @@ export function mergeEntries(previous, current, from, to, limit = 5000) {
   return { entries: sorted.slice(-limit), truncated: sorted.length > limit };
 }
 
-export async function collect() {
+export async function collect({ shared = false, project = "watchops-relayim" } = {}) {
+  if (!["watchops-relayim", "relayim-preview"].includes(project)) throw new Error("unsupported RelayIM project");
   const to = new Date(), from = new Date(to.getTime() - 24 * 3600000);
   const errors = [], entries = [];
-  const dir = "tmp/operations", archive = path.join(dir, "relayim-logs.json");
+  const dir = "tmp/operations", archive = path.join(dir, project === "relayim-preview" ? "relayim-preview-logs.json" : "relayim-logs.json");
   let previous = [];
   try {
     const stat = await fs.stat(archive);
@@ -79,11 +80,11 @@ export async function collect() {
       // Read the bounded time range, rather than tailing noisy unrelated broker events.
       // Each source still has a strict byte/time limit; failures remain visible.
       const { stdout, stderr } = await exec("docker", ["logs", "--timestamps",
-        "--since", from.toISOString(), "--until", to.toISOString(), "watchops-relayim-" + source + "-1"],
+        "--since", from.toISOString(), "--until", to.toISOString(), project + "-" + source + "-1"],
         { timeout: 10000, maxBuffer: 8 * 1024 * 1024 });
       const lines = (stdout + "\n" + stderr).split("\n").filter(Boolean);
       for (const line of lines) {
-        const entry = parseLine(line, source);
+        const entry = parseLine(line, source, project);
         if (entry) entries.push(entry);
       }
     } catch { errors.push(source + ": unavailable"); }
@@ -92,18 +93,19 @@ export async function collect() {
   if (merged.truncated) errors.push("archive: sanitized event limit reached");
   await fs.mkdir(dir, { recursive: true });
   const temp = path.join(dir, ".logs-" + crypto.randomUUID());
-  await fs.writeFile(temp, JSON.stringify({ collected_at: new Date().toISOString(), from, to, errors, entries: merged.entries }), { mode: 0o600 });
+  await fs.writeFile(temp, JSON.stringify({ collected_at: new Date().toISOString(), from, to, errors, entries: merged.entries }), { mode: shared ? 0o644 : 0o600 });
   await fs.rename(temp, archive);
   console.log(JSON.stringify({ entries: merged.entries.length, failed_sources: errors.length, collected_at: new Date().toISOString() }));
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  await collect();
+  const options = { shared: process.argv.includes("--shared"), project: process.env.WATCHOPS_RELAYIM_LOG_PROJECT };
+  await collect(options);
   if (process.argv.includes("--watch")) {
     let running = false;
     setInterval(async () => {
       if (running) return;
       running = true;
-      try { await collect(); } catch { console.error("log archive update failed"); }
+      try { await collect(options); } catch { console.error("log archive update failed"); }
       finally { running = false; }
     }, 15000);
   }

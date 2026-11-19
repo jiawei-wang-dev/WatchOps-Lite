@@ -1,0 +1,19 @@
+{
+  "case_id": "relayim-message-delivery-live",
+  "executed_at": "2026-11-16T15:44:35.346Z",
+  "external_llm": false,
+  "expected_runner": "deterministic",
+  "input": {
+    "case_id": "relayim-message-delivery-live",
+    "source": "live Prometheus historical query + collected Docker events + indexed local Runbooks",
+    "session_id": "relayim-live-1794843875294",
+    "message": "排查 message-worker 消息发送成功但未收到的故障。请先查询同窗指标和 Kafka 日志，再调用 search_knowledge 检索 Runbook，给出引用证据的结论和人工确认建议。不要执行恢复操作。",
+    "time_context": {
+      "from": "2026-11-16T09:56:21.297Z",
+      "to": "2026-11-16T09:56:56.705Z"
+    }
+  },
+  "checks": null,
+  "status": "failed",
+  "failure_reason": "chat HTTP status 500"
+}

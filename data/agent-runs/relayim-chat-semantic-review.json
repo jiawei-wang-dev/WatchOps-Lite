@@ -1,0 +1,22 @@
+{
+  "case_id": "relayim-message-delivery-live",
+  "actual_run": "relayim-chat-1794844364499-eino_react.json",
+  "review_type": "manual_evidence_semantics",
+  "behavior_check": "passed",
+  "diagnosis_semantics": "needs_review",
+  "bad_cases": [
+    {
+      "category": "metric_interpretation",
+      "actual": "accepted 和 stored 指标均为 0，表明没有消息被成功发布或存储",
+      "expected_constraint": "窗口内 increase 的采样估算为 0，不能证明窗口外没有发布或存储，也不能代替原始 message_id 的实验结果核验",
+      "reason": "把窗口增量误当作整个故障批次的精确计数"
+    },
+    {
+      "category": "metric_interpretation",
+      "actual": "store_lag 为 0，说明消息已成功存储到目标系统",
+      "expected_constraint": "store_lag 为 0 只表示查询终点未观察到该消费组积压；存储成功和最终送达需要独立业务证据",
+      "reason": "将消费组积压状态过度推断为业务持久化成功"
+    }
+  ],
+  "disposition": "保留原始输出和行为验收结果，不修改 expected，不追加付费重试，不作为已确认生产根因"
+}

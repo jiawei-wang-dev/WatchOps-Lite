@@ -429,6 +429,8 @@ Prometheus 在 `/metrics` 暴露 HTTP 与 Agent Latency、Tool Success/Failure�
 
 ## Docker Compose
 
+RelayIM 聊天 Agent 的真实指标、日志与 Runbook 部署见 [真实数据聊天与单机部署](docs/relayim-agent-deployment.md)。该配置禁止 mock 回退，默认关闭 LLM，独立绑定本机8088端口；与下面原有演示基础设施配置分开。
+
 ### Compose 架构
 
 当前 Compose Stack 启动本地基础设施与可观测性依赖。WatchOps Go API 由 `make run` 单独启动；可选 Prometheus MCP Server 不在 Compose 中，需要独立部署或启动。

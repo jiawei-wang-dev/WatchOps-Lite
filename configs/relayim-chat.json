@@ -1,0 +1,26 @@
+{
+  "server": {"address": ":8080", "read_timeout": "75s", "write_timeout": "75s"},
+  "redis": {"address": "redis:6379"},
+  "elasticsearch": {"enabled": true, "addresses": ["http://elasticsearch:9200"], "knowledge_index": "watchops_relayim_runbooks", "request_timeout": "5s"},
+  "logs": {"backend": "relayim", "fallback_to_mock": false},
+  "metrics": {"backend": "relayim", "fallback_to_mock": false},
+  "traces": {"backend": "disabled", "fallback_to_mock": false},
+  "knowledge": {"retrieval_mode": "bm25", "final_top_k": 3},
+  "embedding": {"enabled": false},
+  "rerank": {"enabled": true, "provider": "rule"},
+  "agent": {
+    "mode": "eino_react", "max_iterations": 6, "max_tool_calls": 6,
+    "max_consecutive_tool_failures": 2, "timeout": "60s", "total_execution_timeout": "60s",
+    "enable_repeated_tool_detection": true, "enable_json_repair_once": false
+  },
+  "intent": {"enabled": true, "mode": "hybrid", "llm_enabled": false},
+  "summary": {"mode": "deterministic"},
+  "llm": {"enabled": false, "base_url": "https://api.siliconflow.cn/v1", "model": "Qwen/Qwen3-8B", "max_tokens": 1536, "disable_thinking": true, "temperature": 0.1, "request_timeout": "20s"},
+  "operations": {
+    "relayim": {
+      "chat_enabled": true, "prometheus_url": "http://host.docker.internal:29090",
+      "grafana_url": "http://localhost:3301", "log_file": "/app/logs/relayim-preview-logs.json",
+      "investigation_dir": "/app/var/investigations", "runbook_dir": "/app/docs/runbooks/relayim"
+    }
+  }
+}

@@ -30,6 +30,9 @@ func buildAgentRunner(
 	factory chatModelFactory,
 ) agenteino.AgentRunner {
 	deterministic := agenteino.NewDeterministicRunner(tools)
+	if cfg.Operations["relayim"].ChatEnabled {
+		deterministic.WithExecutionBudget(agentControlConfig(cfg.Agent))
+	}
 	if strings.ToLower(strings.TrimSpace(cfg.Agent.Mode)) != "eino_react" {
 		logger.Info("deterministic Agent runner selected")
 		return deterministic
@@ -191,7 +194,17 @@ func newOpenAICompatibleModel(
 	apiKey string,
 ) (model.ToolCallingChatModel, error) {
 	temperature := float32(cfg.Temperature)
+	var maxTokens *int
+	if cfg.MaxTokens > 0 {
+		maxTokens = &cfg.MaxTokens
+	}
+	extra := map[string]any{}
+	if cfg.DisableThinking {
+		extra["enable_thinking"] = false
+	}
 	return openai.NewChatModel(ctx, &openai.ChatModelConfig{
+		MaxTokens:   maxTokens,
+		ExtraFields: extra,
 		APIKey:      apiKey,
 		BaseURL:     cfg.BaseURL,
 		Model:       cfg.Model,

@@ -4,3 +4,8 @@
 configs/config.local.json
 tmp
 vendor
+bin
+dist
+node_modules
+docs/*.docx
+data

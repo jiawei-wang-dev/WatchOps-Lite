@@ -22,8 +22,16 @@ type SearchTool struct {
 }
 
 func NewSearchTool(searcher Searcher, timeout time.Duration) *SearchTool {
+	return newSearchTool(searcher, timeout, true)
+}
+
+func NewSearchToolWithoutFallback(searcher Searcher, timeout time.Duration) *SearchTool {
+	return newSearchTool(searcher, timeout, false)
+}
+
+func newSearchTool(searcher Searcher, timeout time.Duration, fallback bool) *SearchTool {
 	tool := &SearchTool{searcher: searcher}
-	tool.runtime = mustRuntime(toolruntime.Config{
+	config := toolruntime.Config{
 		ToolName:   Name,
 		SourceType: toolruntime.SourceKnowledge,
 		Timeout:    timeout,
@@ -42,7 +50,13 @@ func NewSearchTool(searcher Searcher, timeout time.Duration) *SearchTool {
 		FallbackMetadata: map[string]any{
 			"mode": "mock_fallback",
 		},
-	})
+	}
+	if !fallback {
+		config.Fallback = nil
+		config.FallbackWarning = toolruntime.Warning{}
+		config.FallbackMetadata = nil
+	}
+	tool.runtime = mustRuntime(config)
 	return tool
 }
 

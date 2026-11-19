@@ -160,12 +160,24 @@ document.addEventListener("DOMContentLoaded", () => {
   updateRuntimeContext();
   renderStreamDashboard();
   window.addEventListener("watchops:languagechange", rerenderLocalizedState);
+  window.addEventListener("watchops:languagechange", updateWorkspaceBreadcrumb);
+  updateWorkspaceBreadcrumb();
 });
 
 function bindNavigation() {
   document.querySelectorAll(".nav-item").forEach((button) => {
     button.addEventListener("click", () => activateTab(button.dataset.tab));
   });
+  document.querySelectorAll("[data-open-tab]").forEach((button) => {
+    button.addEventListener("click", () => activateTab(button.dataset.openTab));
+  });
+}
+
+function updateWorkspaceBreadcrumb() {
+  const active = document.querySelector(".nav-item.active");
+  byId("workspace-breadcrumb").textContent =
+    (currentLanguage() === "zh" ? "运维工作台" : "Operations") + " / " +
+    (active?.lastElementChild?.textContent.trim() || "");
 }
 
 function activateTab(name) {
@@ -179,6 +191,10 @@ function activateTab(name) {
   document.querySelectorAll(".tab-panel").forEach((panel) => {
     panel.classList.toggle("active", panel.id === `tab-${name}`);
   });
+  const active = document.querySelector(".nav-item.active");
+  const tools = document.querySelector(".workspace-tools");
+  tools.open = tools.contains(active);
+  updateWorkspaceBreadcrumb();
   window.scrollTo({ top: 0, behavior: "smooth" });
   window.WatchOpsOperations?.onTab(name);
 }
@@ -304,7 +320,7 @@ function buildChatPayload(streamSuffix = "") {
   return {
     session_id: streamSuffix ? `${sessionID}${streamSuffix}` : sessionID,
     message,
-    time_context: {
+    time_context: state.chatTimeContext || {
       from: from.toISOString(),
       to: now.toISOString(),
     },
@@ -314,6 +330,22 @@ function buildChatPayload(streamSuffix = "") {
     },
   };
 }
+
+window.addEventListener("watchops:live-profile", () => {
+  byId("live-chat-note").hidden = false;
+  const fill = () => {
+    byId("message").value = "排查 message-worker 消息发送成功但未收到的故障，请查询指标、Kafka 日志和 Runbook，仅给出有证据支持的判断与人工确认步骤。";
+  };
+  fill();
+  byId("preset-queries").closest(".preset-block").hidden = true;
+  byId("live-chat-prefill").onclick = fill;
+  byId("live-chat-reset-window").onclick = () => { state.chatTimeContext = null; byId("chat-window-note").textContent = "聊天查询最近 20 分钟。"; };
+});
+window.addEventListener("watchops:chat-window", (event) => {
+  state.chatTimeContext = { from: event.detail.from, to: event.detail.to };
+  byId("chat-window-note").textContent = "已固定调查窗口 UTC：" + event.detail.from + " — " + event.detail.to;
+  activateTab("chat");
+});
 
 function requestedLanguageCode() {
   return currentLanguage() === "zh" ? "zh-CN" : "en-US";
@@ -1400,55 +1432,63 @@ function renderChatResponse(response) {
   const evidence = safeArray(answer.evidence);
   const toolRuns = safeArray(response?.tool_runs);
   const finalDiagnosis = response?.metadata?.final_diagnosis;
-  const findings = safeArray(finalDiagnosis?.findings);
   const limitations = safeArray(finalDiagnosis?.limitations).length ?
     safeArray(finalDiagnosis?.limitations) : safeArray(answer.limitations);
-  byId("response-summary").innerHTML = metricCards([
+  const summary = byId("response-summary");
+  summary.hidden = false;
+  summary.innerHTML = [
     [t("common.evidence"), evidence.length],
     [t("common.tool_runs"), toolRuns.length],
-    [t("diagnosis.findings"), findings.length],
-    [t("common.limitations"), limitations.length],
-  ]);
+  ].map(([label,count]) => `<span>${escapeHtml(label)} <b>${count}</b></span>`).join("");
 
   const sections = [
-    renderFinalDiagnosis(finalDiagnosis) ||
+    renderFinalDiagnosis(finalDiagnosis, limitations) ||
       [
         renderStatementSection(t("common.conclusions"), answer.conclusion, t("dynamic.no_conclusions")),
-        renderCompactEvidence(evidence),
-        renderStatementSection(t("common.inferences"), answer.inferences, t("dynamic.no_inferences")),
         renderStatementSection(t("common.recommendations"), answer.recommendations, t("dynamic.no_recommendations")),
-        renderLimitationSection(answer.limitations),
+        limitations.length ? resultDisclosure(t("common.limitations"), renderLimitationSection(limitations), limitations.length, true) : "",
+        safeArray(answer.inferences).length ? resultDisclosure(t("common.inferences"), renderStatementSection(t("common.inferences"), answer.inferences, ""), answer.inferences.length) : "",
+        evidence.length ? resultDisclosure(t("common.evidence"), renderCompactEvidence(evidence), evidence.length) : "",
       ].join(""),
-    renderMetadata(response?.metadata),
+    resultDisclosure(t("dynamic.view_metadata"), `<pre>${escapeHtml(safeJson(response?.metadata || {}))}</pre>`),
   ];
-  byId("chat-response").className = "";
+  byId("chat-response").className = "diagnosis-result";
   byId("chat-response").innerHTML = sections.join("");
 }
 
-function renderFinalDiagnosis(diagnosis) {
+function resultDisclosure(title, body, count, warning = false) {
+  return `<details class="result-disclosure${warning ? " result-warning" : ""}"><summary>${escapeHtml(title)}${count == null ? "" : ` <span>${count}</span>`}</summary><div class="result-detail">${body}</div></details>`;
+}
+
+function renderFinalDiagnosis(diagnosis, limitations) {
   if (!diagnosis || typeof diagnosis !== "object") return "";
   const incident = diagnosis.incident || {};
   const findings = safeArray(diagnosis.findings);
   const recommendations = safeArray(diagnosis.recommendations)
     .slice()
     .sort((left, right) => priorityRank(left?.priority) - priorityRank(right?.priority));
-  const limitations = safeArray(diagnosis.limitations);
   const executionWarnings = safeArray(diagnosis.execution_warnings);
   const evidenceRefs = safeArray(diagnosis.evidence_refs);
   const root = diagnosis.root_cause_assessment || {};
   return [
-    `<section class="response-section structured-diagnosis">
+    `<section class="response-section structured-diagnosis result-lead">
       <h4>${escapeHtml(t("diagnosis.overview"))}</h4>
-      <div class="metric-grid compact">
-        ${metricCard(t("diagnosis.service"), incident.service || "—")}
-        ${metricCard(t("diagnosis.incident_type"), formatIncidentType(incident.incident_type))}
-        ${metricCard(t("diagnosis.severity"), formatSeverity(incident.severity))}
-        ${metricCard(t("diagnosis.status"), formatIncidentStatus(incident.status))}
-      </div>
       <p>${escapeHtml(diagnosis.summary || t("dynamic.no_detail"))}</p>
+      <div class="evidence-meta">
+        ${[incident.service, incident.incident_type && incident.incident_type !== "unknown" && formatIncidentType(incident.incident_type), incident.severity && incident.severity !== "unknown" && formatSeverity(incident.severity), root.status ? formatRootCauseStatus(root.status) : incident.status && formatIncidentStatus(incident.status)].filter(Boolean).map(value => `<span>${escapeHtml(value)}</span>`).join("")}
+      </div>
     </section>`,
-    `<section class="response-section">
-      <h4>${escapeHtml(t("diagnosis.findings"))}</h4>
+    recommendations.length ? `<section class="response-section result-actions">
+      <h4>${escapeHtml(t("diagnosis.recommendations"))}</h4>
+      <ol class="response-list">${recommendations.map((item) => `
+        <li><strong>${escapeHtml(item?.priority || "P2")}</strong> · ${escapeHtml(item?.action || t("dynamic.no_detail"))}
+          ${item?.reason || item?.risk || item?.verification || safeArray(item?.evidence_ids).length ? resultDisclosure(t("diagnosis.reason"),
+            [["reason",item?.reason],["risk",item?.risk],["verification",item?.verification]].filter(([,value]) => value).map(([key,value]) =>
+              `<p><strong>${escapeHtml(t("diagnosis."+key))}:</strong> ${escapeHtml(value)}</p>`).join("") + renderEvidenceTags(item?.evidence_ids)) : ""}
+        </li>`).join("")}</ol>
+    </section>` : "",
+    limitations.length || executionWarnings.length ? resultDisclosure(t("common.limitations"), `<ul class="response-list">${limitations.map(renderFinalLimitation).join("")}${executionWarnings.map(renderExecutionWarning).join("")}</ul>`, limitations.length + executionWarnings.length, true) : "",
+    findings.length ? resultDisclosure(t("diagnosis.findings"), `
       ${findings.length ? findings.map((finding) => `
         <article class="evidence-row">
           <h5>${escapeHtml(finding?.title || t("diagnosis.finding"))}</h5>
@@ -1459,9 +1499,8 @@ function renderFinalDiagnosis(diagnosis) {
             ${renderEvidenceTags(finding?.evidence_ids)}
           </div>
         </article>`).join("") : `<p class="subtle">${escapeHtml(t("diagnosis.no_findings"))}</p>`}
-    </section>`,
-    `<section class="response-section">
-      <h4>${escapeHtml(t("diagnosis.root_cause"))}</h4>
+    `, findings.length) : "",
+    root.conclusion || safeArray(root.alternatives).length ? resultDisclosure(t("diagnosis.root_cause"), `
       <p>${escapeHtml(root.conclusion || t("diagnosis.root_cause_insufficient"))}</p>
       <div class="evidence-meta">
         <span>${escapeHtml(t("diagnosis.status"))}: ${escapeHtml(formatRootCauseStatus(root.status))}</span>
@@ -1469,30 +1508,8 @@ function renderFinalDiagnosis(diagnosis) {
         ${renderEvidenceTags(root.evidence_ids)}
       </div>
       ${safeArray(root.alternatives).length ? `<ul class="response-list">${safeArray(root.alternatives).map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : ""}
-    </section>`,
-    `<section class="response-section">
-      <h4>${escapeHtml(t("diagnosis.recommendations"))}</h4>
-      ${recommendations.length ? `<ul class="response-list">${recommendations.map((item) => `
-        <li>
-          <strong>${escapeHtml(item?.priority || "P2")}</strong> · ${escapeHtml(item?.action || t("dynamic.no_detail"))}
-          <span class="evidence-refs">${escapeHtml(t("diagnosis.reason"))}: ${escapeHtml(item?.reason || "—")}</span>
-          <span class="evidence-refs">${escapeHtml(t("diagnosis.risk"))}: ${escapeHtml(item?.risk || "—")}</span>
-          <span class="evidence-refs">${escapeHtml(t("diagnosis.verification"))}: ${escapeHtml(item?.verification || "—")}</span>
-          ${renderEvidenceTags(item?.evidence_ids)}
-        </li>`).join("")}</ul>` : `<p class="subtle">${escapeHtml(t("dynamic.no_recommendations"))}</p>`}
-    </section>`,
-    `<section class="response-section">
-      <h4>${escapeHtml(t("common.limitations"))}</h4>
-      ${limitations.length ? `<ul class="response-list">${limitations.map(renderFinalLimitation).join("")}</ul>` : `<p class="subtle">${escapeHtml(t("dynamic.no_limitations"))}</p>`}
-    </section>`,
-    `<section class="response-section">
-      <h4>${escapeHtml(t("diagnosis.execution_warnings"))}</h4>
-      ${executionWarnings.length ? `<details open><summary>${escapeHtml(t("diagnosis.execution_warning_count", { count: executionWarnings.length }))}</summary><ul class="response-list">${executionWarnings.map(renderExecutionWarning).join("")}</ul></details>` : `<p class="subtle">${escapeHtml(t("diagnosis.no_execution_warnings"))}</p>`}
-    </section>`,
-    `<section class="response-section">
-      <h4>${escapeHtml(t("diagnosis.evidence_refs"))}</h4>
-      ${evidenceRefs.length ? evidenceRefs.map(renderFinalEvidenceReference).join("") : `<p class="subtle">${escapeHtml(t("dynamic.no_evidence"))}</p>`}
-    </section>`,
+    `) : "",
+    evidenceRefs.length ? resultDisclosure(t("diagnosis.evidence_refs"), evidenceRefs.map(renderFinalEvidenceReference).join(""), evidenceRefs.length) : "",
   ].join("");
 }
 
@@ -1644,16 +1661,6 @@ function renderLimitationSection(items) {
         </li>`).join("")}</ul>`
     : `<p class="subtle">${escapeHtml(t("dynamic.no_limitations"))}</p>`;
   return `<section class="response-section"><h4>${escapeHtml(t("common.limitations"))}</h4>${content}</section>`;
-}
-
-function renderMetadata(metadata) {
-  return `<section class="response-section">
-    <h4>${escapeHtml(t("common.metadata"))}</h4>
-    <details>
-      <summary>${escapeHtml(t("dynamic.view_metadata"))}</summary>
-      <pre>${escapeHtml(safeJson(metadata || {}))}</pre>
-    </details>
-  </section>`;
 }
 
 function renderToolRuns(toolRuns) {
