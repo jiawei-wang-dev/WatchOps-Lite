@@ -240,6 +240,7 @@ func ExtractServiceCandidates(message string) []string {
 	lower := strings.ToLower(message)
 	candidates := []string{}
 	for _, name := range []string{
+		"message-worker",
 		"checkout", "payment", "order", "cart", "catalog", "frontend",
 		"backend", "api", "auth", "inventory", "shipping",
 	} {

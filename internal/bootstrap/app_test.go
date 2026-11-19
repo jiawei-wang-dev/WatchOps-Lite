@@ -3,6 +3,7 @@ package bootstrap
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"io"
 	"log/slog"
 	"net/http"
@@ -12,6 +13,29 @@ import (
 
 	"github.com/jiawei-wang-dev/WatchOps-Lite/internal/config"
 )
+
+func TestChatWithoutOptionalMySQLDoesNotPassTypedNilMemory(t *testing.T) {
+	cfg := config.Default()
+	cfg.MySQL.Enabled, cfg.LLM.Enabled = false, false
+	cfg.Redis.Address = "127.0.0.1:1"
+	cfg.Redis.DialTimeout = config.Duration(10 * time.Millisecond)
+	app, err := New(cfg, slog.New(slog.NewJSONHandler(io.Discard, nil)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer app.redisClient.Close()
+	now := time.Now().UTC()
+	body, _ := json.Marshal(map[string]any{"session_id": "no-mysql", "message": "查询 checkout 最近 10 分钟错误率", "time_context": map[string]string{"from": now.Add(-10 * time.Minute).Format(time.RFC3339), "to": now.Format(time.RFC3339)}})
+	for _, path := range []string{"/api/v1/chat", "/api/v1/chat/multi-agent"} {
+		r := httptest.NewRequest(http.MethodPost, path, bytes.NewReader(body))
+		r.Header.Set("Content-Type", "application/json")
+		w := httptest.NewRecorder()
+		app.server.Handler.ServeHTTP(w, r)
+		if w.Code != http.StatusOK {
+			t.Fatalf("%s: status=%d body=%s", path, w.Code, w.Body.String())
+		}
+	}
+}
 
 func TestNewStartsWithElasticsearchDisabled(t *testing.T) {
 	cfg := config.Default()

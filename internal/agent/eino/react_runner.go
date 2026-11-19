@@ -266,6 +266,7 @@ func (r *ReActRunner) runPrepared(
 		attribute.Int("tool_run_count", len(output.ToolRuns)),
 		attribute.String("failure_reason", evaluation.FailureReason),
 	)
+	constrainRelayIMMetricClaims(&output)
 	return output, nil
 }
 

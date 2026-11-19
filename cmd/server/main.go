@@ -4,9 +4,11 @@ import (
 	"context"
 	"flag"
 	"log/slog"
+	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
 	"github.com/jiawei-wang-dev/WatchOps-Lite/internal/bootstrap"
 	"github.com/jiawei-wang-dev/WatchOps-Lite/internal/config"
@@ -18,8 +20,21 @@ func main() {
 }
 
 func run() int {
+	healthcheck := flag.Bool("healthcheck", false, "probe local HTTP readiness and exit")
 	configPath := flag.String("config", configPathFromEnvironment(), "path to a JSON configuration file")
 	flag.Parse()
+	if *healthcheck {
+		client := http.Client{Timeout: 2 * time.Second}
+		response, err := client.Get("http://127.0.0.1:8080/healthz")
+		if err != nil {
+			return 1
+		}
+		defer response.Body.Close()
+		if response.StatusCode != http.StatusOK {
+			return 1
+		}
+		return 0
+	}
 
 	cfg, err := config.Load(*configPath)
 	if err != nil {

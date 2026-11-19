@@ -60,7 +60,7 @@ func New(targets map[string]config.OperationsTarget) (*Service, error) {
 func (s *Service) Targets() map[string]map[string]string {
 	result := map[string]map[string]string{}
 	for id, t := range s.targets {
-		result[id] = map[string]string{"service": "message-worker", "grafana_url": t.GrafanaURL}
+		result[id] = map[string]string{"service": "message-worker", "grafana_url": t.GrafanaURL, "chat_enabled": fmt.Sprint(t.ChatEnabled)}
 	}
 	return result
 }

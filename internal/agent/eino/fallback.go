@@ -3,8 +3,10 @@ package eino
 import (
 	"context"
 	"errors"
+	"strconv"
 	"strings"
 
+	openaimodel "github.com/cloudwego/eino-ext/components/model/openai"
 	"github.com/cloudwego/eino/schema"
 	"github.com/jiawei-wang-dev/WatchOps-Lite/internal/agent/control"
 	"github.com/jiawei-wang-dev/WatchOps-Lite/internal/observability"
@@ -165,6 +167,12 @@ func fallbackErrorSummary(err error) (string, string) {
 	}
 	message := err.Error()
 	lower := strings.ToLower(message)
+	// Read the typed status, never a provider body that could spoof a status.
+	var providerError *openaimodel.APIError
+	if errors.As(err, &providerError) && providerError.HTTPStatusCode >= 400 && providerError.HTTPStatusCode <= 599 {
+		status := strconv.Itoa(providerError.HTTPStatusCode)
+		return "llm_http_" + status, "LLM provider returned HTTP " + status
+	}
 	switch {
 	case strings.Contains(lower, "eino react execution failed"):
 		return "react_execution_failed", "Eino ReAct execution failed before producing a valid final answer"

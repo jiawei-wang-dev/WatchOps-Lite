@@ -11,6 +11,7 @@ import (
 
 	einotool "github.com/cloudwego/eino/components/tool"
 	"github.com/cloudwego/eino/schema"
+	"github.com/jiawei-wang-dev/WatchOps-Lite/internal/agent/control"
 	"github.com/jiawei-wang-dev/WatchOps-Lite/internal/evidence"
 	"github.com/jiawei-wang-dev/WatchOps-Lite/internal/intent"
 	"github.com/jiawei-wang-dev/WatchOps-Lite/internal/memory/session"
@@ -114,7 +115,8 @@ type ToolRun struct {
 }
 
 type DeterministicRunner struct {
-	tools []einotool.InvokableTool
+	tools        []einotool.InvokableTool
+	budgetConfig *control.Config
 }
 
 type plannedToolCall struct {
@@ -124,6 +126,12 @@ type plannedToolCall struct {
 
 func NewDeterministicRunner(tools []einotool.InvokableTool) *DeterministicRunner {
 	return &DeterministicRunner{tools: tools}
+}
+
+func (r *DeterministicRunner) WithExecutionBudget(config control.Config) *DeterministicRunner {
+	normalized := control.Normalize(config)
+	r.budgetConfig = &normalized
+	return r
 }
 
 func (r *DeterministicRunner) Run(ctx context.Context, input AgentInput) (AgentOutput, error) {
@@ -157,6 +165,13 @@ func (r *DeterministicRunner) Run(ctx context.Context, input AgentInput) (AgentO
 			"summary_version":      input.SessionSummary.Version,
 		},
 	}
+	var budget *control.ExecutionBudget
+	if r.budgetConfig != nil {
+		budget = control.NewExecutionBudget(*r.budgetConfig)
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, r.budgetConfig.TotalExecutionTimeout)
+		defer cancel()
+	}
 	defer func() {
 		span.SetAttributes(
 			attribute.Int("tool_run_count", len(output.ToolRuns)),
@@ -187,8 +202,23 @@ func (r *DeterministicRunner) Run(ctx context.Context, input AgentInput) (AgentO
 
 	successfulTools := make(map[string][]string, len(calls))
 	mockEvidenceUsed := false
+	liveEvidenceUsed := false
 	evidenceCandidates := make([]evidence.Candidate, 0, len(calls))
 	for _, call := range calls {
+		if budget != nil {
+			args, err := json.Marshal(call.arguments)
+			if err != nil {
+				return output, fmt.Errorf("encode planned tool arguments: %w", err)
+			}
+			reason := budget.StartStep(ctx)
+			if reason == "" {
+				reason = budget.BeforeToolCall(ctx, call.name, string(args))
+			}
+			if reason != "" {
+				output.Limitations = append(output.Limitations, Limitation{Code: string(reason), Message: "调查已达到执行预算，保留已获取证据。"})
+				break
+			}
+		}
 		result, run, toolErr := r.invoke(ctx, call)
 		output.ToolRuns = append(output.ToolRuns, run)
 
@@ -199,6 +229,9 @@ func (r *DeterministicRunner) Run(ctx context.Context, input AgentInput) (AgentO
 				Tool:    call.name,
 			})
 			continue
+		}
+		if result.Metadata["profile"] == "relayim_live" {
+			liveEvidenceUsed = true
 		}
 
 		for _, item := range result.Evidence {
@@ -216,20 +249,36 @@ func (r *DeterministicRunner) Run(ctx context.Context, input AgentInput) (AgentO
 			continue
 		}
 		successfulTools[call.name] = evidenceIDs
-		output.Conclusions = append(
-			output.Conclusions,
-			conclusionFor(call.name, evidenceIDs, chinese),
-		)
+		conclusion := conclusionFor(call.name, evidenceIDs, chinese)
+		if text, ok := result.Payload["assessment"].(string); ok && text != "" {
+			// Assessment is produced by the trusted fixed-query adapter, not the user.
+			conclusion = Conclusion{Text: text, EvidenceIDs: evidenceIDs}
+		}
+		output.Conclusions = append(output.Conclusions, conclusion)
 		output.Recommendations = append(
 			output.Recommendations,
 			recommendationFor(call.name, evidenceIDs, chinese),
 		)
+		if result.Metadata["profile"] == "relayim_live" {
+			output.Recommendations[len(output.Recommendations)-1].Text = "对照同窗消费组事件、Worker 状态与 Runbook 复核；恢复操作由人工执行，最终投递按 message_id 核验。"
+		}
+	}
+	if budget != nil {
+		if ctx.Err() != nil {
+			budget.Stop(control.StopReasonTimeout)
+		}
+		if len(successfulTools) == 0 && len(output.ToolRuns) > 0 {
+			budget.Stop(control.StopReasonToolFailure)
+		}
+		reason := budget.Complete()
+		output.Metadata["stop_reason"] = string(reason)
+		output.Metadata["execution_budget"] = budget.Snapshot()
 	}
 	output.Evidence, output.Metadata["evidence_groups"] = aggregateAgentEvidence(
 		evidenceCandidates,
 	)
 
-	if metricEvidence, metricsOK := successfulTools[metrics.Name]; metricsOK {
+	if metricEvidence, metricsOK := successfulTools[metrics.Name]; metricsOK && !liveEvidenceUsed {
 		if logEvidence, logsOK := successfulTools[logs.Name]; logsOK {
 			evidenceIDs := append(append([]string{}, metricEvidence...), logEvidence...)
 			output.Inferences = append(output.Inferences, Inference{
@@ -437,6 +486,21 @@ func planToolCalls(input AgentInput) []plannedToolCall {
 	service := inferService(message)
 	if strings.TrimSpace(input.Intent.Service) != "" {
 		service = strings.TrimSpace(input.Intent.Service)
+	}
+	if service == "message-worker" {
+		if input.Intent.Intent == intent.IntentMetricsQuery {
+			return []plannedToolCall{{name: metrics.Name, arguments: metrics.Input{Service: service, MetricName: "message_delivery", TimeRange: input.TimeContext}}}
+		}
+		if input.Intent.Intent == intent.IntentLogsQuery {
+			return []plannedToolCall{{name: logs.Name, arguments: logs.Input{Service: service, TimeRange: input.TimeContext}}}
+		}
+		if input.Intent.Intent == intent.IntentIncidentTriage {
+			return []plannedToolCall{
+				{name: metrics.Name, arguments: metrics.Input{Service: service, MetricName: "message_delivery", TimeRange: input.TimeContext}},
+				{name: logs.Name, arguments: logs.Input{Service: service, TimeRange: input.TimeContext}},
+				{name: knowledge.Name, arguments: knowledge.Input{Query: input.CurrentMessage, TopK: 3}},
+			}
+		}
 	}
 	calls := make([]plannedToolCall, 0, 4)
 	logKeywords := []string{"error", "timeout"}

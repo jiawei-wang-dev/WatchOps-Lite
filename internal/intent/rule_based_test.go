@@ -25,6 +25,13 @@ func TestRuleBasedRecognizesIncidentTriage(t *testing.T) {
 	}
 }
 
+func TestRuleBasedRecognizesMessageWorkerAsExplicitService(t *testing.T) {
+	result, err := NewRuleBasedRecognizer().Recognize(context.Background(), RecognitionInput{Message: "排查 message-worker 消息投递故障，查询指标、日志和 Runbook", Now: time.Now()})
+	if err != nil || result.Service != "message-worker" || result.Intent != IntentIncidentTriage {
+		t.Fatalf("%+v %v", result, err)
+	}
+}
+
 func TestRuleBasedRecognizesTraceAnalysis(t *testing.T) {
 	result, err := NewRuleBasedRecognizer().Recognize(context.Background(), RecognitionInput{
 		Message: "analyze trace 4bf92f3577b34da6a3ce929d0e0e4736",

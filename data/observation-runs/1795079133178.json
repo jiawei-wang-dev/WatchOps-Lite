@@ -1,0 +1,1888 @@
+{
+  "mode": "bounded_worker_pause",
+  "status": "passed",
+  "started_at": "2026-11-19T09:04:09.275Z",
+  "baseline": {
+    "system_id": "relayim",
+    "service": "message-worker",
+    "from": "2026-11-19T09:03:49.286Z",
+    "to": "2026-11-19T09:04:33.4Z",
+    "collected_at": "2026-11-19T09:04:33.442596791Z",
+    "source": "prometheus",
+    "metrics": [
+      {
+        "id": "accepted",
+        "value": 1.1249718757031075,
+        "status": "ok",
+        "query": "sum(increase(relayim_message_publish_total{result=\"success\"}[45s]))"
+      },
+      {
+        "id": "stored",
+        "value": 1.125,
+        "status": "ok",
+        "query": "sum(increase(relayim_message_store_total{result=\"success\"}[45s]))"
+      },
+      {
+        "id": "publish_p95",
+        "value": 97.5,
+        "status": "ok",
+        "query": "(histogram_quantile(0.95,sum by(le)(rate(relayim_message_publish_duration_seconds_bucket[45s]))) * 1000) >= 0"
+      },
+      {
+        "id": "publish_errors",
+        "value": 0,
+        "status": "ok",
+        "query": "(100 * (sum(rate(relayim_message_publish_total{result!=\"success\"}[45s])) or vector(0)) / sum(rate(relayim_message_publish_total[45s]))) >= 0"
+      },
+      {
+        "id": "route_lag",
+        "value": 0,
+        "status": "ok",
+        "query": "sum(clamp_min(kafka_consumergroup_lag{consumergroup=~\".*route.*\"}, 0))"
+      },
+      {
+        "id": "store_lag",
+        "value": 0,
+        "status": "ok",
+        "query": "sum(clamp_min(kafka_consumergroup_lag{consumergroup=~\".*store.*\"}, 0))"
+      },
+      {
+        "id": "pending",
+        "value": 0,
+        "status": "ok",
+        "query": "sum(relayim_redis_stream_pending)"
+      },
+      {
+        "id": "connections",
+        "value": 2,
+        "status": "ok",
+        "query": "sum(relayim_websocket_connections)"
+      },
+      {
+        "id": "queue_full",
+        "value": null,
+        "status": "no_data",
+        "query": "sum(increase(relayim_websocket_send_queue_full_total[45s]))"
+      },
+      {
+        "id": "worker_up",
+        "value": 1,
+        "status": "ok",
+        "query": "min(up{service=\"message-worker\"})"
+      }
+    ]
+  },
+  "fault_from": "2026-11-19T09:04:33.512Z",
+  "message_ids": [
+    "2123341648833290240",
+    "2123341649701511168",
+    "2123341650561343488",
+    "2123341651412787200",
+    "2123341652423614464",
+    "2123341653367332864",
+    "2123341654227165184",
+    "2123341655128940544",
+    "2123341656110407680",
+    "2123341656974434304",
+    "2123341657901375488",
+    "2123341658887036928"
+  ],
+  "delivered_during_fault": 0,
+  "fault_snapshot": {
+    "system_id": "relayim",
+    "service": "message-worker",
+    "from": "2026-11-19T09:04:33.512Z",
+    "to": "2026-11-19T09:05:04.127Z",
+    "collected_at": "2026-11-19T09:05:04.147049375Z",
+    "source": "prometheus",
+    "metrics": [
+      {
+        "id": "accepted",
+        "value": 0,
+        "status": "ok",
+        "query": "sum(increase(relayim_message_publish_total{result=\"success\"}[31s]))"
+      },
+      {
+        "id": "stored",
+        "value": 0,
+        "status": "ok",
+        "query": "sum(increase(relayim_message_store_total{result=\"success\"}[31s]))"
+      },
+      {
+        "id": "publish_p95",
+        "value": null,
+        "status": "no_data",
+        "query": "(histogram_quantile(0.95,sum by(le)(rate(relayim_message_publish_duration_seconds_bucket[31s]))) * 1000) >= 0"
+      },
+      {
+        "id": "publish_errors",
+        "value": null,
+        "status": "no_data",
+        "query": "(100 * (sum(rate(relayim_message_publish_total{result!=\"success\"}[31s])) or vector(0)) / sum(rate(relayim_message_publish_total[31s]))) >= 0"
+      },
+      {
+        "id": "route_lag",
+        "value": 12,
+        "status": "ok",
+        "query": "sum(clamp_min(kafka_consumergroup_lag{consumergroup=~\".*route.*\"}, 0))"
+      },
+      {
+        "id": "store_lag",
+        "value": 0,
+        "status": "ok",
+        "query": "sum(clamp_min(kafka_consumergroup_lag{consumergroup=~\".*store.*\"}, 0))"
+      },
+      {
+        "id": "pending",
+        "value": 0,
+        "status": "ok",
+        "query": "sum(relayim_redis_stream_pending)"
+      },
+      {
+        "id": "connections",
+        "value": 2,
+        "status": "ok",
+        "query": "sum(relayim_websocket_connections)"
+      },
+      {
+        "id": "queue_full",
+        "value": null,
+        "status": "no_data",
+        "query": "sum(increase(relayim_websocket_send_queue_full_total[31s]))"
+      },
+      {
+        "id": "worker_up",
+        "value": 0,
+        "status": "ok",
+        "query": "min(up{service=\"message-worker\"})"
+      }
+    ]
+  },
+  "fault_diagnosis": {
+    "request_id": "req-1795079104152-117",
+    "session_id": "fault-9c302849-eaf4-4b7b-a9fb-d0a53feae5e9",
+    "answer": {
+      "conclusion": [
+        {
+          "text": "路由消费者积压，存储消费者无积压，路由 Worker 抓取失败。证据支持优先检查 Worker 可用性；抓取失败也可能来自网络或监控配置，需核对进程状态。",
+          "evidence_ids": [
+            "accepted",
+            "stored",
+            "route_lag",
+            "store_lag",
+            "pending",
+            "connections",
+            "worker_up"
+          ]
+        },
+        {
+          "text": "知识库证据包含相关排障流程。",
+          "evidence_ids": [
+            "doc_14088d292f685ca5d314fc07_chunk_0000",
+            "doc_c65cfe9c1fb86fc6ea0bea37_chunk_0000"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "accepted",
+          "source_type": "metrics",
+          "source_name": "relayim-prometheus",
+          "time_range": {
+            "from": "2026-11-19T09:04:33.512Z",
+            "to": "2026-11-19T09:05:04.150Z"
+          },
+          "content": "accepted = 0",
+          "resource_id": "accepted",
+          "metadata": {
+            "citation_id": "E5",
+            "metric_name": "accepted",
+            "query": "sum(increase(relayim_message_publish_total{result=\"success\"}[31s]))",
+            "service": "message-worker",
+            "system_id": "relayim",
+            "timestamp": "2026-11-19T09:05:04.15Z",
+            "value": 0
+          }
+        },
+        {
+          "id": "stored",
+          "source_type": "metrics",
+          "source_name": "relayim-prometheus",
+          "time_range": {
+            "from": "2026-11-19T09:04:33.512Z",
+            "to": "2026-11-19T09:05:04.150Z"
+          },
+          "content": "stored = 0",
+          "resource_id": "stored",
+          "metadata": {
+            "citation_id": "E8",
+            "metric_name": "stored",
+            "query": "sum(increase(relayim_message_store_total{result=\"success\"}[31s]))",
+            "service": "message-worker",
+            "system_id": "relayim",
+            "timestamp": "2026-11-19T09:05:04.15Z",
+            "value": 0
+          }
+        },
+        {
+          "id": "route_lag",
+          "source_type": "metrics",
+          "source_name": "relayim-prometheus",
+          "time_range": {
+            "from": "2026-11-19T09:04:33.512Z",
+            "to": "2026-11-19T09:05:04.150Z"
+          },
+          "content": "route_lag = 12",
+          "resource_id": "route_lag",
+          "metadata": {
+            "citation_id": "E2",
+            "metric_name": "route_lag",
+            "query": "sum(clamp_min(kafka_consumergroup_lag{consumergroup=~\".*route.*\"}, 0))",
+            "service": "message-worker",
+            "system_id": "relayim",
+            "timestamp": "2026-11-19T09:05:04.15Z",
+            "value": 12
+          }
+        },
+        {
+          "id": "store_lag",
+          "source_type": "metrics",
+          "source_name": "relayim-prometheus",
+          "time_range": {
+            "from": "2026-11-19T09:04:33.512Z",
+            "to": "2026-11-19T09:05:04.150Z"
+          },
+          "content": "store_lag = 0",
+          "resource_id": "store_lag",
+          "metadata": {
+            "citation_id": "E7",
+            "metric_name": "store_lag",
+            "query": "sum(clamp_min(kafka_consumergroup_lag{consumergroup=~\".*store.*\"}, 0))",
+            "service": "message-worker",
+            "system_id": "relayim",
+            "timestamp": "2026-11-19T09:05:04.15Z",
+            "value": 0
+          }
+        },
+        {
+          "id": "pending",
+          "source_type": "metrics",
+          "source_name": "relayim-prometheus",
+          "time_range": {
+            "from": "2026-11-19T09:04:33.512Z",
+            "to": "2026-11-19T09:05:04.150Z"
+          },
+          "content": "pending = 0",
+          "resource_id": "pending",
+          "metadata": {
+            "citation_id": "E6",
+            "metric_name": "pending",
+            "query": "sum(relayim_redis_stream_pending)",
+            "service": "message-worker",
+            "system_id": "relayim",
+            "timestamp": "2026-11-19T09:05:04.15Z",
+            "value": 0
+          }
+        },
+        {
+          "id": "connections",
+          "source_type": "metrics",
+          "source_name": "relayim-prometheus",
+          "time_range": {
+            "from": "2026-11-19T09:04:33.512Z",
+            "to": "2026-11-19T09:05:04.150Z"
+          },
+          "content": "connections = 2",
+          "resource_id": "connections",
+          "metadata": {
+            "citation_id": "E1",
+            "metric_name": "connections",
+            "query": "sum(relayim_websocket_connections)",
+            "service": "message-worker",
+            "system_id": "relayim",
+            "timestamp": "2026-11-19T09:05:04.15Z",
+            "value": 2
+          }
+        },
+        {
+          "id": "worker_up",
+          "source_type": "metrics",
+          "source_name": "relayim-prometheus",
+          "time_range": {
+            "from": "2026-11-19T09:04:33.512Z",
+            "to": "2026-11-19T09:05:04.150Z"
+          },
+          "content": "worker_up = 0",
+          "resource_id": "worker_up",
+          "metadata": {
+            "citation_id": "E9",
+            "metric_name": "worker_up",
+            "query": "min(up{service=\"message-worker\"})",
+            "service": "message-worker",
+            "system_id": "relayim",
+            "timestamp": "2026-11-19T09:05:04.15Z",
+            "value": 0
+          }
+        },
+        {
+          "id": "doc_14088d292f685ca5d314fc07_chunk_0000",
+          "source_type": "knowledge",
+          "source_name": "relayim-runbook://message-delivery.md",
+          "content": "# RelayIM message-worker 消息投递排障\n\n本手册面向本地 RelayIM 实验，由项目维护者根据已验证的消息链路编写，不是生产事故记录。\n\n发送方收到 SendAck 只证明发布阶段接受，不能证明接收方已看到消息。先固定 UTC 时间窗，并确认目标服务 message-worker，避免混用当前状态和历史数据。\n\n首先查询发布增量 accepted、入库增量 stored、路由积压 route_lag、存储积压 store_lag 和 worker_up。Prometheus increase 是采样估算，不等于精确批次计数。没有样本不能填零。worker_up 为 0 表示抓取失败，可能是进程、网络或监控配置问题。\n\n当 route_lag 大于 0、store_lag 为 0、worker_up 为 0 时，优先检查路由 Worker 可用性及消费组状态。再查询同窗 Kafka heartbeat_expired、rebalance_started、group_stable 和 assignment_received 事件，佐证消费者心跳与重新分配。只看到积压不能直接断定重复投递根因。\n\n人工确认进程和依赖后再决定恢复操作。WatchOps 工具只读，不执行 Docker pause、restart 或数据库写入。恢复后应核对 route_lag 清空、Worker 抓取恢复，并按原始 message_id 检查接受、入库、唯一送达、遗漏和重复。监控恢复不能单独证明消息完整送达。",
+          "resource_id": "doc_14088d292f685ca5d314fc07",
+          "score": 15.627971,
+          "metadata": {
+            "bm25_score": 8.377971,
+            "chunk_id": "doc_14088d292f685ca5d314fc07_chunk_0000",
+            "citation_id": "E3",
+            "document_id": "doc_14088d292f685ca5d314fc07",
+            "metadata": {
+              "category": "runbook",
+              "chunk_index": 0,
+              "content_hash": "14088d292f685ca5d314fc0733b403b48808b20e4ff4c0f6b52adb77c237d682",
+              "origin": "maintained_local_document",
+              "rerank_provider": "rule_based",
+              "rerank_reason": "base_retrieval=8.3780, service_exact_match, content_overlap=0.2500, identifier_exact_match=1, runbook_preference",
+              "rerank_score": 15.627971,
+              "retrieval_mode": "bm25",
+              "retrieval_score": 8.377971,
+              "service": "message-worker",
+              "source": "relayim-runbook://message-delivery.md",
+              "system_id": "relayim",
+              "title": "message-delivery"
+            },
+            "rerank_fallback_reason": null,
+            "rerank_provider": "rule_based",
+            "rerank_reason": "base_retrieval=8.3780, service_exact_match, content_overlap=0.2500, identifier_exact_match=1, runbook_preference",
+            "rerank_score": 15.627971,
+            "retrieval_mode": "bm25",
+            "rrf_score": 0,
+            "title": "message-delivery",
+            "vector_score": 0
+          }
+        },
+        {
+          "id": "doc_c65cfe9c1fb86fc6ea0bea37_chunk_0000",
+          "source_type": "knowledge",
+          "source_name": "relayim-runbook://routing-replay.md",
+          "content": "# RelayIM Kafka 重放与 Redis Stream 重复投递\n\n本手册记录本地故障实验的排查方法和已知边界。暂停路由 Worker 后可能出现 Kafka 消费组心跳过期、重新入组与重放；不要用这一现象概括所有消息故障。\n\n对同一 message_id，对照 Kafka 记录数、Redis XADD 次数、WebSocket received_frames 中的 event_id 和原始接收次数。唯一消息数等于发送数仍可能存在重复。排除基线消息，不把其他连接或其他事件误算为同一次投递。\n\n本地修复在入队边界使用原子入队与有限期幂等凭据，保留至 Stream 条目被确认和删除之后。该机制有凭据过期、Redis 数据丢失或淘汰等边界，不能推导为生产级 exactly-once。手册只提供排查建议，不能替代当前指标、日志与业务结果证据。",
+          "resource_id": "doc_c65cfe9c1fb86fc6ea0bea37",
+          "score": 13.65295,
+          "metadata": {
+            "bm25_score": 6.52795,
+            "chunk_id": "doc_c65cfe9c1fb86fc6ea0bea37_chunk_0000",
+            "citation_id": "E4",
+            "document_id": "doc_c65cfe9c1fb86fc6ea0bea37",
+            "metadata": {
+              "category": "runbook",
+              "chunk_index": 0,
+              "content_hash": "c65cfe9c1fb86fc6ea0bea37ab970ade2b670363d4ff6af101c55f41b181f25d",
+              "origin": "maintained_local_document",
+              "rerank_provider": "rule_based",
+              "rerank_reason": "base_retrieval=6.5279, service_exact_match, content_overlap=0.1250, identifier_exact_match=1, runbook_preference",
+              "rerank_score": 13.65295,
+              "retrieval_mode": "bm25",
+              "retrieval_score": 6.52795,
+              "service": "message-worker",
+              "source": "relayim-runbook://routing-replay.md",
+              "system_id": "relayim",
+              "title": "routing-replay"
+            },
+            "rerank_fallback_reason": null,
+            "rerank_provider": "rule_based",
+            "rerank_reason": "base_retrieval=6.5279, service_exact_match, content_overlap=0.1250, identifier_exact_match=1, runbook_preference",
+            "rerank_score": 13.65295,
+            "retrieval_mode": "bm25",
+            "rrf_score": 0,
+            "title": "routing-replay",
+            "vector_score": 0
+          }
+        }
+      ],
+      "inferences": [],
+      "recommendations": [
+        {
+          "text": "对照同窗消费组事件、Worker 状态与 Runbook 复核；恢复操作由人工执行，最终投递按 message_id 核验。",
+          "evidence_ids": [
+            "accepted",
+            "stored",
+            "route_lag",
+            "store_lag",
+            "pending",
+            "connections",
+            "worker_up"
+          ]
+        },
+        {
+          "text": "按照引用的 runbook 执行，并用实时证据验证每个操作。",
+          "evidence_ids": [
+            "doc_14088d292f685ca5d314fc07_chunk_0000",
+            "doc_c65cfe9c1fb86fc6ea0bea37_chunk_0000"
+          ]
+        }
+      ],
+      "limitations": []
+    },
+    "tool_runs": [
+      {
+        "tool": "query_metrics",
+        "success": true,
+        "duration_ms": 4,
+        "elapsed_ms": 4,
+        "evidence_count": 7,
+        "warning_count": 3,
+        "evidence_ids": [
+          "accepted",
+          "stored",
+          "route_lag",
+          "store_lag",
+          "pending",
+          "connections",
+          "worker_up"
+        ],
+        "execution_status": "success",
+        "data_status": "partial",
+        "fallback_used": false,
+        "normalized_args": "{\"metric_name\":\"message_delivery\",\"service\":\"message-worker\",\"time_range\":{\"from\":\"2026-11-19T09:04:33.512Z\",\"to\":\"2026-11-19T09:05:04.150Z\"}}",
+        "normalized_args_hash": "6ebb9086296113d9",
+        "service": "message-worker",
+        "time_range": {
+          "from": "2026-11-19T09:04:33.512Z",
+          "to": "2026-11-19T09:05:04.150Z"
+        },
+        "tool_category": "metrics",
+        "deduplicated": false,
+        "retry_count": 0,
+        "metadata": {
+          "deduplicated": false,
+          "fallback_used": false,
+          "mode": "prometheus",
+          "normalized_args": "{\"metric_name\":\"message_delivery\",\"service\":\"message-worker\",\"time_range\":{\"from\":\"2026-11-19T09:04:33.512Z\",\"to\":\"2026-11-19T09:05:04.150Z\"}}",
+          "normalized_args_hash": "6ebb9086296113d9",
+          "profile": "relayim_live",
+          "service": "message-worker",
+          "system_id": "relayim",
+          "time_range": {
+            "from": "2026-11-19T09:04:33.512Z",
+            "to": "2026-11-19T09:05:04.150Z"
+          },
+          "tool_category": "metrics"
+        }
+      },
+      {
+        "tool": "query_logs",
+        "success": true,
+        "duration_ms": 1,
+        "elapsed_ms": 1,
+        "evidence_count": 0,
+        "warning_count": 1,
+        "execution_status": "success",
+        "data_status": "empty",
+        "fallback_used": false,
+        "normalized_args": "{\"service\":\"message-worker\",\"time_range\":{\"from\":\"2026-11-19T09:04:33.512Z\",\"to\":\"2026-11-19T09:05:04.150Z\"}}",
+        "normalized_args_hash": "9ff8870cde5f086e",
+        "service": "message-worker",
+        "time_range": {
+          "from": "2026-11-19T09:04:33.512Z",
+          "to": "2026-11-19T09:05:04.150Z"
+        },
+        "tool_category": "logs",
+        "deduplicated": false,
+        "retry_count": 0,
+        "metadata": {
+          "collected_at": "2026-11-19T09:04:52.029Z",
+          "coverage_status": "no_data",
+          "deduplicated": false,
+          "fallback_used": false,
+          "mode": "local_log_archive",
+          "normalized_args": "{\"service\":\"message-worker\",\"time_range\":{\"from\":\"2026-11-19T09:04:33.512Z\",\"to\":\"2026-11-19T09:05:04.150Z\"}}",
+          "normalized_args_hash": "9ff8870cde5f086e",
+          "profile": "relayim_live",
+          "scope": "RelayIM message delivery dependencies including Kafka; not only Worker process logs",
+          "service": "message-worker",
+          "time_range": {
+            "from": "2026-11-19T09:04:33.512Z",
+            "to": "2026-11-19T09:05:04.150Z"
+          },
+          "tool_category": "logs"
+        }
+      },
+      {
+        "tool": "search_knowledge",
+        "success": true,
+        "duration_ms": 9,
+        "elapsed_ms": 9,
+        "evidence_count": 2,
+        "warning_count": 0,
+        "evidence_ids": [
+          "doc_14088d292f685ca5d314fc07_chunk_0000",
+          "doc_c65cfe9c1fb86fc6ea0bea37_chunk_0000"
+        ],
+        "execution_status": "success",
+        "data_status": "available",
+        "fallback_used": false,
+        "normalized_args": "{\"query\":\"排查 message-worker 消息投递故障，查询真实指标、kafka 日志和 runbook，不执行恢复。\",\"top_k\":3}",
+        "normalized_args_hash": "cab74c24a772f99d",
+        "tool_category": "knowledge",
+        "deduplicated": false,
+        "retry_count": 0,
+        "metadata": {
+          "deduplicated": false,
+          "fallback_used": false,
+          "mode": "elasticsearch",
+          "normalized_args": "{\"query\":\"排查 message-worker 消息投递故障，查询真实指标、kafka 日志和 runbook，不执行恢复。\",\"top_k\":3}",
+          "normalized_args_hash": "cab74c24a772f99d",
+          "rerank_fallback_reason": "",
+          "rerank_provider": "rule_based",
+          "retrieval_metadata": {
+            "bm25_count": 2,
+            "bm25_top_k": 10,
+            "fallback_to_bm25": false,
+            "final_count": 2,
+            "fusion_count": 2,
+            "rerank_enabled": true,
+            "rerank_top_k": 5,
+            "retrieval_latency_ms": 8,
+            "retrieval_mode": "bm25",
+            "top_k": 3,
+            "vector_count": 0,
+            "vector_enabled": false,
+            "vector_top_k": 10
+          },
+          "retrieval_mode": "bm25",
+          "tool_category": "knowledge"
+        }
+      }
+    ],
+    "trace_id": "",
+    "metadata": {
+      "agent_mode": "deterministic",
+      "citation_enabled": true,
+      "data_degraded": true,
+      "diagnosis_status": "insufficient_evidence",
+      "evidence_completeness": "partial",
+      "evidence_deduped_count": 9,
+      "evidence_group_count": 2,
+      "evidence_groups": {
+        "knowledge": 2,
+        "metrics": 7
+      },
+      "evidence_original_count": 9,
+      "evidence_processor": {
+        "citation_enabled": true,
+        "evidence_deduped_count": 9,
+        "evidence_group_count": 2,
+        "evidence_original_count": 9
+      },
+      "execution_budget": {
+        "agent_steps": 3,
+        "tool_calls": 3,
+        "retries": 0,
+        "repeated_calls": 0,
+        "stop_reason": "completed",
+        "stopped": false,
+        "elapsed": 16160083
+      },
+      "execution_mode": "single_agent",
+      "execution_status": "degraded",
+      "fallback_evidence_count": 0,
+      "fallback_used": false,
+      "final_diagnosis": {
+        "schema_version": "watchops.final_diagnosis.v1",
+        "language": "zh-CN",
+        "execution_mode": "single_agent",
+        "summary": "路由消费者积压，存储消费者无积压，路由 Worker 抓取失败。证据支持优先检查 Worker 可用性；抓取失败也可能来自网络或监控配置，需核对进程状态。",
+        "incident": {
+          "service": "message-worker",
+          "incident_type": "unknown",
+          "severity": "unknown",
+          "status": "investigating"
+        },
+        "findings": [
+          {
+            "title": "证据发现",
+            "description": "路由消费者积压，存储消费者无积压，路由 Worker 抓取失败。证据支持优先检查 Worker 可用性；抓取失败也可能来自网络或监控配置，需核对进程状态。",
+            "confidence": "high",
+            "evidence_ids": [
+              "accepted",
+              "stored",
+              "route_lag",
+              "store_lag",
+              "pending",
+              "connections",
+              "worker_up"
+            ],
+            "kind": "fact"
+          },
+          {
+            "title": "证据发现",
+            "description": "知识库证据包含相关排障流程。",
+            "confidence": "high",
+            "evidence_ids": [
+              "doc_14088d292f685ca5d314fc07_chunk_0000",
+              "doc_c65cfe9c1fb86fc6ea0bea37_chunk_0000"
+            ],
+            "kind": "fact"
+          }
+        ],
+        "root_cause_assessment": {
+          "conclusion": "证据不足，当前不能确认已观察到根因。",
+          "confidence": "low",
+          "evidence_ids": [],
+          "alternatives": [],
+          "status": "insufficient_evidence"
+        },
+        "recommendations": [
+          {
+            "priority": "P0",
+            "action": "对照同窗消费组事件、Worker 状态与 Runbook 复核；恢复操作由人工执行，最终投递按 message_id 核验。",
+            "reason": "该建议由当前证据支持，但仍需结合缺失观测确认执行条件。",
+            "risk": "证据不完整时直接操作可能扩大影响面。",
+            "verification": "执行前后对比相关 metrics、logs、traces 与告警状态。",
+            "evidence_ids": [
+              "accepted",
+              "stored",
+              "route_lag",
+              "store_lag",
+              "pending",
+              "connections",
+              "worker_up"
+            ]
+          },
+          {
+            "priority": "P1",
+            "action": "按照引用的 runbook 执行，并用实时证据验证每个操作。",
+            "reason": "该建议由当前证据支持，但仍需结合缺失观测确认执行条件。",
+            "risk": "证据不完整时直接操作可能扩大影响面。",
+            "verification": "执行前后对比相关 metrics、logs、traces 与告警状态。",
+            "evidence_ids": [
+              "doc_14088d292f685ca5d314fc07_chunk_0000",
+              "doc_c65cfe9c1fb86fc6ea0bea37_chunk_0000"
+            ]
+          }
+        ],
+        "limitations": [],
+        "execution_warnings": [
+          {
+            "code": "TOOL_DATA_PARTIAL",
+            "description": "query_metrics 返回了部分数据或警告，结果需要谨慎解释。",
+            "source": "query_metrics"
+          }
+        ],
+        "evidence_refs": [
+          {
+            "id": "accepted",
+            "type": "metrics",
+            "title": "metrics: accepted",
+            "raw_excerpt": "accepted = 0",
+            "interpretation": "指标证据显示与当前故障相关的运行状态。",
+            "source_label": "relayim-prometheus",
+            "source": "relayim-prometheus",
+            "data_status": "available",
+            "evidence_weight": "primary",
+            "evidence_origin": "live",
+            "can_confirm_current_fact": true,
+            "can_support_hypothesis": true,
+            "supports_root_cause": true
+          },
+          {
+            "id": "stored",
+            "type": "metrics",
+            "title": "metrics: stored",
+            "raw_excerpt": "stored = 0",
+            "interpretation": "指标证据显示与当前故障相关的运行状态。",
+            "source_label": "relayim-prometheus",
+            "source": "relayim-prometheus",
+            "data_status": "available",
+            "evidence_weight": "primary",
+            "evidence_origin": "live",
+            "can_confirm_current_fact": true,
+            "can_support_hypothesis": true,
+            "supports_root_cause": true
+          },
+          {
+            "id": "route_lag",
+            "type": "metrics",
+            "title": "metrics: route_lag",
+            "raw_excerpt": "route_lag = 12",
+            "interpretation": "指标证据显示与当前故障相关的运行状态。",
+            "source_label": "relayim-prometheus",
+            "source": "relayim-prometheus",
+            "data_status": "available",
+            "evidence_weight": "primary",
+            "evidence_origin": "live",
+            "can_confirm_current_fact": true,
+            "can_support_hypothesis": true,
+            "supports_root_cause": true
+          },
+          {
+            "id": "store_lag",
+            "type": "metrics",
+            "title": "metrics: store_lag",
+            "raw_excerpt": "store_lag = 0",
+            "interpretation": "指标证据显示与当前故障相关的运行状态。",
+            "source_label": "relayim-prometheus",
+            "source": "relayim-prometheus",
+            "data_status": "available",
+            "evidence_weight": "primary",
+            "evidence_origin": "live",
+            "can_confirm_current_fact": true,
+            "can_support_hypothesis": true,
+            "supports_root_cause": true
+          },
+          {
+            "id": "pending",
+            "type": "metrics",
+            "title": "metrics: pending",
+            "raw_excerpt": "pending = 0",
+            "interpretation": "指标证据显示与当前故障相关的运行状态。",
+            "source_label": "relayim-prometheus",
+            "source": "relayim-prometheus",
+            "data_status": "available",
+            "evidence_weight": "primary",
+            "evidence_origin": "live",
+            "can_confirm_current_fact": true,
+            "can_support_hypothesis": true,
+            "supports_root_cause": true
+          },
+          {
+            "id": "connections",
+            "type": "metrics",
+            "title": "metrics: connections",
+            "raw_excerpt": "connections = 2",
+            "interpretation": "指标证据显示与当前故障相关的运行状态。",
+            "source_label": "relayim-prometheus",
+            "source": "relayim-prometheus",
+            "data_status": "available",
+            "evidence_weight": "primary",
+            "evidence_origin": "live",
+            "can_confirm_current_fact": true,
+            "can_support_hypothesis": true,
+            "supports_root_cause": true
+          },
+          {
+            "id": "worker_up",
+            "type": "metrics",
+            "title": "metrics: worker_up",
+            "raw_excerpt": "worker_up = 0",
+            "interpretation": "指标证据显示与当前故障相关的运行状态。",
+            "source_label": "relayim-prometheus",
+            "source": "relayim-prometheus",
+            "data_status": "available",
+            "evidence_weight": "primary",
+            "evidence_origin": "live",
+            "can_confirm_current_fact": true,
+            "can_support_hypothesis": true,
+            "supports_root_cause": true
+          },
+          {
+            "id": "doc_14088d292f685ca5d314fc07_chunk_0000",
+            "type": "knowledge",
+            "title": "knowledge: doc_14088d292f685ca5d314fc07",
+            "raw_excerpt": "# RelayIM message-worker 消息投递排障\n\n本手册面向本地 RelayIM 实验，由项目维护者根据已验证的消息链路编写，不是生产事故记录。\n\n发送方收到 SendAck 只证明发布阶段接受，不能证明接收方已看到消息。先固定 UTC 时间窗，并确认目标服务 message-worker，避免混用当前状态和历史数据。\n\n首先查询发布增量 accepted、入库增量 stored、路由积压 route_lag、存储积压 store_lag 和 worker_up。Prometheus increase 是采样估算，不等于精确批次计数。没有样本不能填零。worker_up 为 0 表示抓取失败，可能是进程、网络或监控配置问题。\n\n当 route_lag 大于 0、store_lag 为 0、worker_up 为 0 时，优先检查路由 Worker 可用性及消费组状态。再查询同窗 Kafka heartbeat_expired、rebalance_started、group_stable 和 assignment_received 事件，佐证消费者心跳与重新分配。只看到积压不能直接断定重复投递根因。\n\n人工确认进程和依赖后再决定恢复操作。WatchOps 工具只读，不执行 Docker pause、restart 或数据库写入。恢复后应核对 route_lag 清空、Worker 抓取恢复，并按原始 message_id 检查接受、入库、唯一送达、遗漏和重复。监控恢复不能单独证明消息完整送达。",
+            "interpretation": "知识库证据提供了 runbook 或历史处理指导。",
+            "source_label": "message-delivery",
+            "source": "relayim-runbook://message-delivery.md",
+            "data_status": "available",
+            "evidence_weight": "contextual",
+            "evidence_origin": "knowledge",
+            "can_confirm_current_fact": false,
+            "can_support_hypothesis": true,
+            "supports_root_cause": false
+          },
+          {
+            "id": "doc_c65cfe9c1fb86fc6ea0bea37_chunk_0000",
+            "type": "knowledge",
+            "title": "knowledge: doc_c65cfe9c1fb86fc6ea0bea37",
+            "raw_excerpt": "# RelayIM Kafka 重放与 Redis Stream 重复投递\n\n本手册记录本地故障实验的排查方法和已知边界。暂停路由 Worker 后可能出现 Kafka 消费组心跳过期、重新入组与重放；不要用这一现象概括所有消息故障。\n\n对同一 message_id，对照 Kafka 记录数、Redis XADD 次数、WebSocket received_frames 中的 event_id 和原始接收次数。唯一消息数等于发送数仍可能存在重复。排除基线消息，不把其他连接或其他事件误算为同一次投递。\n\n本地修复在入队边界使用原子入队与有限期幂等凭据，保留至 Stream 条目被确认和删除之后。该机制有凭据过期、Redis 数据丢失或淘汰等边界，不能推导为生产级 exactly-once。手册只提供排查建议，不能替代当前指标、日志与业务结果证据。",
+            "interpretation": "知识库证据提供了 runbook 或历史处理指导。",
+            "source_label": "routing-replay",
+            "source": "relayim-runbook://routing-replay.md",
+            "data_status": "available",
+            "evidence_weight": "contextual",
+            "evidence_origin": "knowledge",
+            "can_confirm_current_fact": false,
+            "can_support_hypothesis": true,
+            "supports_root_cause": false
+          }
+        ],
+        "metadata": {
+          "adapted_from": "agent_output",
+          "data_degraded": true,
+          "diagnosis_status": "insufficient_evidence",
+          "evidence_completeness": "partial",
+          "execution_status": "degraded",
+          "fallback_evidence_count": 0,
+          "knowledge_evidence_count": 2,
+          "limitation_count": 0,
+          "live_evidence_count": 7,
+          "llm_execution_status": "unknown",
+          "long_term_memory_evidence_count": 0,
+          "schema_version": "watchops.final_diagnosis.v1",
+          "total_evidence_count": 9
+        }
+      },
+      "final_diagnosis_schema_version": "watchops.final_diagnosis.v1",
+      "intent": {
+        "intent": "incident_triage",
+        "confidence": 0.88,
+        "reason": "composite diagnostic request detected",
+        "service": "message-worker",
+        "time_range": {
+          "relative": "2026-11-19T09:04:33.512Z/2026-11-19T09:05:04.150Z"
+        },
+        "keywords": [
+          "排查 message-worker 消息投递故障，查询真实指标、Kafka 日志和 Runbook，不执行恢复。",
+          "message-worker",
+          "消息投递故障",
+          "查询真实指标、Kafka",
+          "日志和",
+          "Runbook",
+          "不执行恢复"
+        ],
+        "suggested_tools": [
+          "query_metrics",
+          "query_logs",
+          "search_knowledge"
+        ],
+        "suggested_agents": [
+          "triage",
+          "evidence",
+          "knowledge",
+          "synthesis"
+        ],
+        "skill_hints": [
+          {
+            "tool_name": "query_metrics",
+            "priority": 100,
+            "reason": "suggested by recognized intent"
+          },
+          {
+            "tool_name": "query_logs",
+            "priority": 99,
+            "reason": "suggested by recognized intent"
+          },
+          {
+            "tool_name": "search_knowledge",
+            "priority": 98,
+            "reason": "suggested by recognized intent"
+          }
+        ],
+        "rag_hints": {
+          "query_boosts": [
+            "排查 message-worker 消息投递故障，查询真实指标、Kafka 日志和 Runbook，不执行恢复。",
+            "message-worker",
+            "消息投递故障",
+            "查询真实指标、Kafka",
+            "日志和",
+            "Runbook",
+            "不执行恢复"
+          ],
+          "categories": [
+            "runbook",
+            "incident",
+            "playbook"
+          ],
+          "prefer_runbooks": true,
+          "prefer_incidents": true,
+          "top_k_override": 8
+        },
+        "source": "rule",
+        "metadata": {
+          "ambiguous": false,
+          "context_reference_unresolved": false,
+          "escalation_reason": "",
+          "fallback_used": false,
+          "final_source": "rule",
+          "intent_signal_conflict": false,
+          "intent_source": "rule",
+          "intent_type": "incident_triage",
+          "llm_attempted": false,
+          "llm_confidence": 0,
+          "rule_based": true,
+          "rule_confidence": 0.88,
+          "session_focus_applied": false,
+          "session_focus_available": true
+        }
+      },
+      "intent_source": "rule",
+      "intent_type": "incident_triage",
+      "knowledge_evidence_count": 2,
+      "limitation_count": 0,
+      "live_evidence_count": 7,
+      "llm_execution_status": "unknown",
+      "long_term_memory_available": false,
+      "long_term_memory_count": 0,
+      "long_term_memory_evidence_count": 0,
+      "long_term_memory_loaded_count": 0,
+      "long_term_memory_not_configured": true,
+      "pre_rag": {
+        "bm25_count": 2,
+        "bm25_top_k": 10,
+        "fallback_to_bm25": false,
+        "final_count": 2,
+        "fusion_count": 2,
+        "multi_query_decision_reason": "simple_incident_query",
+        "multi_query_triggered": false,
+        "pre_rag_chunk_count": 2,
+        "pre_rag_intent_type": "incident_triage",
+        "pre_rag_used": true,
+        "query_plan_fallback_used": false,
+        "query_rewrite_applied": false,
+        "rag_hints_applied": true,
+        "rag_query_plan_source": "fallback_single_query",
+        "rag_sub_query_count": 1,
+        "rag_sub_query_types": [
+          "original"
+        ],
+        "rerank_enabled": true,
+        "rerank_top_k": 5,
+        "retrieval_latency_ms": 22,
+        "retrieval_mode": "bm25",
+        "top_k": 8,
+        "vector_count": 0,
+        "vector_enabled": false,
+        "vector_top_k": 10
+      },
+      "pre_rag_chunk_count": 2,
+      "pre_rag_used": true,
+      "processed_evidence": [
+        {
+          "citation_id": "E1",
+          "id": "connections",
+          "source": "metrics",
+          "source_name": "relayim-prometheus",
+          "content": "connections = 2",
+          "resource_id": "connections",
+          "timestamp": "2026-11-19T09:05:04.15Z",
+          "score": {
+            "relevance": 0.75,
+            "severity": 0.95,
+            "freshness": 0.6,
+            "confidence": 0.7,
+            "final": 0.778,
+            "reason": "metric evidence"
+          },
+          "metadata": {
+            "citation_id": "E1",
+            "metric_name": "connections",
+            "query": "sum(relayim_websocket_connections)",
+            "service": "message-worker",
+            "system_id": "relayim",
+            "timestamp": "2026-11-19T09:05:04.15Z",
+            "value": 2
+          },
+          "time_range": {
+            "from": "2026-11-19T09:04:33.512Z",
+            "to": "2026-11-19T09:05:04.150Z"
+          }
+        },
+        {
+          "citation_id": "E2",
+          "id": "route_lag",
+          "source": "metrics",
+          "source_name": "relayim-prometheus",
+          "content": "route_lag = 12",
+          "resource_id": "route_lag",
+          "timestamp": "2026-11-19T09:05:04.15Z",
+          "score": {
+            "relevance": 0.75,
+            "severity": 0.95,
+            "freshness": 0.6,
+            "confidence": 0.7,
+            "final": 0.778,
+            "reason": "metric evidence"
+          },
+          "metadata": {
+            "citation_id": "E2",
+            "metric_name": "route_lag",
+            "query": "sum(clamp_min(kafka_consumergroup_lag{consumergroup=~\".*route.*\"}, 0))",
+            "service": "message-worker",
+            "system_id": "relayim",
+            "timestamp": "2026-11-19T09:05:04.15Z",
+            "value": 12
+          },
+          "time_range": {
+            "from": "2026-11-19T09:04:33.512Z",
+            "to": "2026-11-19T09:05:04.150Z"
+          }
+        },
+        {
+          "citation_id": "E3",
+          "id": "doc_14088d292f685ca5d314fc07_chunk_0000",
+          "source": "knowledge",
+          "source_name": "relayim-runbook://message-delivery.md",
+          "title": "message-delivery",
+          "content": "# RelayIM message-worker 消息投递排障\n\n本手册面向本地 RelayIM 实验，由项目维护者根据已验证的消息链路编写，不是生产事故记录。\n\n发送方收到 SendAck 只证明发布阶段接受，不能证明接收方已看到消息。先固定 UTC 时间窗，并确认目标服务 message-worker，避免混用当前状态和历史数据。\n\n首先查询发布增量 accepted、入库增量 stored、路由积压 route_lag、存储积压 store_lag 和 worker_up。Prometheus increase 是采样估算，不等于精确批次计数。没有样本不能填零。worker_up 为 0 表示抓取失败，可能是进程、网络或监控配置问题。\n\n当 route_lag 大于 0、store_lag 为 0、worker_up 为 0 时，优先检查路由 Worker 可用性及消费组状态。再查询同窗 Kafka heartbeat_expired、rebalance_started、group_stable 和 assignment_received 事件，佐证消费者心跳与重新分配。只看到积压不能直接断定重复投递根因。\n\n人工确认进程和依赖后再决定恢复操作。WatchOps 工具只读，不执行 Docker pause、restart 或数据库写入。恢复后应核对 route_lag 清空、Worker 抓取恢复，并按原始 message_id 检查接受、入库、唯一送达、遗漏和重复。监控恢复不能单独证明消息完整送达。",
+          "resource_id": "doc_14088d292f685ca5d314fc07",
+          "score": {
+            "relevance": 1,
+            "severity": 0.35,
+            "freshness": 0.5,
+            "confidence": 0.7,
+            "final": 0.67,
+            "reason": "knowledge evidence"
+          },
+          "metadata": {
+            "bm25_score": 8.377971,
+            "chunk_id": "doc_14088d292f685ca5d314fc07_chunk_0000",
+            "citation_id": "E3",
+            "document_id": "doc_14088d292f685ca5d314fc07",
+            "metadata": {
+              "category": "runbook",
+              "chunk_index": 0,
+              "content_hash": "14088d292f685ca5d314fc0733b403b48808b20e4ff4c0f6b52adb77c237d682",
+              "origin": "maintained_local_document",
+              "rerank_provider": "rule_based",
+              "rerank_reason": "base_retrieval=8.3780, service_exact_match, content_overlap=0.2500, identifier_exact_match=1, runbook_preference",
+              "rerank_score": 15.627971,
+              "retrieval_mode": "bm25",
+              "retrieval_score": 8.377971,
+              "service": "message-worker",
+              "source": "relayim-runbook://message-delivery.md",
+              "system_id": "relayim",
+              "title": "message-delivery"
+            },
+            "rerank_fallback_reason": null,
+            "rerank_provider": "rule_based",
+            "rerank_reason": "base_retrieval=8.3780, service_exact_match, content_overlap=0.2500, identifier_exact_match=1, runbook_preference",
+            "rerank_score": 15.627971,
+            "retrieval_mode": "bm25",
+            "rrf_score": 0,
+            "title": "message-delivery",
+            "vector_score": 0
+          }
+        },
+        {
+          "citation_id": "E4",
+          "id": "doc_c65cfe9c1fb86fc6ea0bea37_chunk_0000",
+          "source": "knowledge",
+          "source_name": "relayim-runbook://routing-replay.md",
+          "title": "routing-replay",
+          "content": "# RelayIM Kafka 重放与 Redis Stream 重复投递\n\n本手册记录本地故障实验的排查方法和已知边界。暂停路由 Worker 后可能出现 Kafka 消费组心跳过期、重新入组与重放；不要用这一现象概括所有消息故障。\n\n对同一 message_id，对照 Kafka 记录数、Redis XADD 次数、WebSocket received_frames 中的 event_id 和原始接收次数。唯一消息数等于发送数仍可能存在重复。排除基线消息，不把其他连接或其他事件误算为同一次投递。\n\n本地修复在入队边界使用原子入队与有限期幂等凭据，保留至 Stream 条目被确认和删除之后。该机制有凭据过期、Redis 数据丢失或淘汰等边界，不能推导为生产级 exactly-once。手册只提供排查建议，不能替代当前指标、日志与业务结果证据。",
+          "resource_id": "doc_c65cfe9c1fb86fc6ea0bea37",
+          "score": {
+            "relevance": 1,
+            "severity": 0.35,
+            "freshness": 0.5,
+            "confidence": 0.7,
+            "final": 0.67,
+            "reason": "knowledge evidence"
+          },
+          "metadata": {
+            "bm25_score": 6.52795,
+            "chunk_id": "doc_c65cfe9c1fb86fc6ea0bea37_chunk_0000",
+            "citation_id": "E4",
+            "document_id": "doc_c65cfe9c1fb86fc6ea0bea37",
+            "metadata": {
+              "category": "runbook",
+              "chunk_index": 0,
+              "content_hash": "c65cfe9c1fb86fc6ea0bea37ab970ade2b670363d4ff6af101c55f41b181f25d",
+              "origin": "maintained_local_document",
+              "rerank_provider": "rule_based",
+              "rerank_reason": "base_retrieval=6.5279, service_exact_match, content_overlap=0.1250, identifier_exact_match=1, runbook_preference",
+              "rerank_score": 13.65295,
+              "retrieval_mode": "bm25",
+              "retrieval_score": 6.52795,
+              "service": "message-worker",
+              "source": "relayim-runbook://routing-replay.md",
+              "system_id": "relayim",
+              "title": "routing-replay"
+            },
+            "rerank_fallback_reason": null,
+            "rerank_provider": "rule_based",
+            "rerank_reason": "base_retrieval=6.5279, service_exact_match, content_overlap=0.1250, identifier_exact_match=1, runbook_preference",
+            "rerank_score": 13.65295,
+            "retrieval_mode": "bm25",
+            "rrf_score": 0,
+            "title": "routing-replay",
+            "vector_score": 0
+          }
+        },
+        {
+          "citation_id": "E5",
+          "id": "accepted",
+          "source": "metrics",
+          "source_name": "relayim-prometheus",
+          "content": "accepted = 0",
+          "resource_id": "accepted",
+          "timestamp": "2026-11-19T09:05:04.15Z",
+          "score": {
+            "relevance": 0.75,
+            "severity": 0.45,
+            "freshness": 0.6,
+            "confidence": 0.7,
+            "final": 0.628,
+            "reason": "metric evidence"
+          },
+          "metadata": {
+            "citation_id": "E5",
+            "metric_name": "accepted",
+            "query": "sum(increase(relayim_message_publish_total{result=\"success\"}[31s]))",
+            "service": "message-worker",
+            "system_id": "relayim",
+            "timestamp": "2026-11-19T09:05:04.15Z",
+            "value": 0
+          },
+          "time_range": {
+            "from": "2026-11-19T09:04:33.512Z",
+            "to": "2026-11-19T09:05:04.150Z"
+          }
+        },
+        {
+          "citation_id": "E6",
+          "id": "pending",
+          "source": "metrics",
+          "source_name": "relayim-prometheus",
+          "content": "pending = 0",
+          "resource_id": "pending",
+          "timestamp": "2026-11-19T09:05:04.15Z",
+          "score": {
+            "relevance": 0.75,
+            "severity": 0.45,
+            "freshness": 0.6,
+            "confidence": 0.7,
+            "final": 0.628,
+            "reason": "metric evidence"
+          },
+          "metadata": {
+            "citation_id": "E6",
+            "metric_name": "pending",
+            "query": "sum(relayim_redis_stream_pending)",
+            "service": "message-worker",
+            "system_id": "relayim",
+            "timestamp": "2026-11-19T09:05:04.15Z",
+            "value": 0
+          },
+          "time_range": {
+            "from": "2026-11-19T09:04:33.512Z",
+            "to": "2026-11-19T09:05:04.150Z"
+          }
+        },
+        {
+          "citation_id": "E7",
+          "id": "store_lag",
+          "source": "metrics",
+          "source_name": "relayim-prometheus",
+          "content": "store_lag = 0",
+          "resource_id": "store_lag",
+          "timestamp": "2026-11-19T09:05:04.15Z",
+          "score": {
+            "relevance": 0.75,
+            "severity": 0.45,
+            "freshness": 0.6,
+            "confidence": 0.7,
+            "final": 0.628,
+            "reason": "metric evidence"
+          },
+          "metadata": {
+            "citation_id": "E7",
+            "metric_name": "store_lag",
+            "query": "sum(clamp_min(kafka_consumergroup_lag{consumergroup=~\".*store.*\"}, 0))",
+            "service": "message-worker",
+            "system_id": "relayim",
+            "timestamp": "2026-11-19T09:05:04.15Z",
+            "value": 0
+          },
+          "time_range": {
+            "from": "2026-11-19T09:04:33.512Z",
+            "to": "2026-11-19T09:05:04.150Z"
+          }
+        },
+        {
+          "citation_id": "E8",
+          "id": "stored",
+          "source": "metrics",
+          "source_name": "relayim-prometheus",
+          "content": "stored = 0",
+          "resource_id": "stored",
+          "timestamp": "2026-11-19T09:05:04.15Z",
+          "score": {
+            "relevance": 0.75,
+            "severity": 0.45,
+            "freshness": 0.6,
+            "confidence": 0.7,
+            "final": 0.628,
+            "reason": "metric evidence"
+          },
+          "metadata": {
+            "citation_id": "E8",
+            "metric_name": "stored",
+            "query": "sum(increase(relayim_message_store_total{result=\"success\"}[31s]))",
+            "service": "message-worker",
+            "system_id": "relayim",
+            "timestamp": "2026-11-19T09:05:04.15Z",
+            "value": 0
+          },
+          "time_range": {
+            "from": "2026-11-19T09:04:33.512Z",
+            "to": "2026-11-19T09:05:04.150Z"
+          }
+        },
+        {
+          "citation_id": "E9",
+          "id": "worker_up",
+          "source": "metrics",
+          "source_name": "relayim-prometheus",
+          "content": "worker_up = 0",
+          "resource_id": "worker_up",
+          "timestamp": "2026-11-19T09:05:04.15Z",
+          "score": {
+            "relevance": 0.75,
+            "severity": 0.45,
+            "freshness": 0.6,
+            "confidence": 0.7,
+            "final": 0.628,
+            "reason": "metric evidence"
+          },
+          "metadata": {
+            "citation_id": "E9",
+            "metric_name": "worker_up",
+            "query": "min(up{service=\"message-worker\"})",
+            "service": "message-worker",
+            "system_id": "relayim",
+            "timestamp": "2026-11-19T09:05:04.15Z",
+            "value": 0
+          },
+          "time_range": {
+            "from": "2026-11-19T09:04:33.512Z",
+            "to": "2026-11-19T09:05:04.150Z"
+          }
+        }
+      ],
+      "processed_evidence_groups": [
+        {
+          "source": "metrics",
+          "items": [
+            {
+              "citation_id": "E1",
+              "id": "connections",
+              "source": "metrics",
+              "source_name": "relayim-prometheus",
+              "content": "connections = 2",
+              "resource_id": "connections",
+              "timestamp": "2026-11-19T09:05:04.15Z",
+              "score": {
+                "relevance": 0.75,
+                "severity": 0.95,
+                "freshness": 0.6,
+                "confidence": 0.7,
+                "final": 0.778,
+                "reason": "metric evidence"
+              },
+              "metadata": {
+                "citation_id": "E1",
+                "metric_name": "connections",
+                "query": "sum(relayim_websocket_connections)",
+                "service": "message-worker",
+                "system_id": "relayim",
+                "timestamp": "2026-11-19T09:05:04.15Z",
+                "value": 2
+              },
+              "time_range": {
+                "from": "2026-11-19T09:04:33.512Z",
+                "to": "2026-11-19T09:05:04.150Z"
+              }
+            },
+            {
+              "citation_id": "E2",
+              "id": "route_lag",
+              "source": "metrics",
+              "source_name": "relayim-prometheus",
+              "content": "route_lag = 12",
+              "resource_id": "route_lag",
+              "timestamp": "2026-11-19T09:05:04.15Z",
+              "score": {
+                "relevance": 0.75,
+                "severity": 0.95,
+                "freshness": 0.6,
+                "confidence": 0.7,
+                "final": 0.778,
+                "reason": "metric evidence"
+              },
+              "metadata": {
+                "citation_id": "E2",
+                "metric_name": "route_lag",
+                "query": "sum(clamp_min(kafka_consumergroup_lag{consumergroup=~\".*route.*\"}, 0))",
+                "service": "message-worker",
+                "system_id": "relayim",
+                "timestamp": "2026-11-19T09:05:04.15Z",
+                "value": 12
+              },
+              "time_range": {
+                "from": "2026-11-19T09:04:33.512Z",
+                "to": "2026-11-19T09:05:04.150Z"
+              }
+            },
+            {
+              "citation_id": "E5",
+              "id": "accepted",
+              "source": "metrics",
+              "source_name": "relayim-prometheus",
+              "content": "accepted = 0",
+              "resource_id": "accepted",
+              "timestamp": "2026-11-19T09:05:04.15Z",
+              "score": {
+                "relevance": 0.75,
+                "severity": 0.45,
+                "freshness": 0.6,
+                "confidence": 0.7,
+                "final": 0.628,
+                "reason": "metric evidence"
+              },
+              "metadata": {
+                "citation_id": "E5",
+                "metric_name": "accepted",
+                "query": "sum(increase(relayim_message_publish_total{result=\"success\"}[31s]))",
+                "service": "message-worker",
+                "system_id": "relayim",
+                "timestamp": "2026-11-19T09:05:04.15Z",
+                "value": 0
+              },
+              "time_range": {
+                "from": "2026-11-19T09:04:33.512Z",
+                "to": "2026-11-19T09:05:04.150Z"
+              }
+            },
+            {
+              "citation_id": "E6",
+              "id": "pending",
+              "source": "metrics",
+              "source_name": "relayim-prometheus",
+              "content": "pending = 0",
+              "resource_id": "pending",
+              "timestamp": "2026-11-19T09:05:04.15Z",
+              "score": {
+                "relevance": 0.75,
+                "severity": 0.45,
+                "freshness": 0.6,
+                "confidence": 0.7,
+                "final": 0.628,
+                "reason": "metric evidence"
+              },
+              "metadata": {
+                "citation_id": "E6",
+                "metric_name": "pending",
+                "query": "sum(relayim_redis_stream_pending)",
+                "service": "message-worker",
+                "system_id": "relayim",
+                "timestamp": "2026-11-19T09:05:04.15Z",
+                "value": 0
+              },
+              "time_range": {
+                "from": "2026-11-19T09:04:33.512Z",
+                "to": "2026-11-19T09:05:04.150Z"
+              }
+            },
+            {
+              "citation_id": "E7",
+              "id": "store_lag",
+              "source": "metrics",
+              "source_name": "relayim-prometheus",
+              "content": "store_lag = 0",
+              "resource_id": "store_lag",
+              "timestamp": "2026-11-19T09:05:04.15Z",
+              "score": {
+                "relevance": 0.75,
+                "severity": 0.45,
+                "freshness": 0.6,
+                "confidence": 0.7,
+                "final": 0.628,
+                "reason": "metric evidence"
+              },
+              "metadata": {
+                "citation_id": "E7",
+                "metric_name": "store_lag",
+                "query": "sum(clamp_min(kafka_consumergroup_lag{consumergroup=~\".*store.*\"}, 0))",
+                "service": "message-worker",
+                "system_id": "relayim",
+                "timestamp": "2026-11-19T09:05:04.15Z",
+                "value": 0
+              },
+              "time_range": {
+                "from": "2026-11-19T09:04:33.512Z",
+                "to": "2026-11-19T09:05:04.150Z"
+              }
+            },
+            {
+              "citation_id": "E8",
+              "id": "stored",
+              "source": "metrics",
+              "source_name": "relayim-prometheus",
+              "content": "stored = 0",
+              "resource_id": "stored",
+              "timestamp": "2026-11-19T09:05:04.15Z",
+              "score": {
+                "relevance": 0.75,
+                "severity": 0.45,
+                "freshness": 0.6,
+                "confidence": 0.7,
+                "final": 0.628,
+                "reason": "metric evidence"
+              },
+              "metadata": {
+                "citation_id": "E8",
+                "metric_name": "stored",
+                "query": "sum(increase(relayim_message_store_total{result=\"success\"}[31s]))",
+                "service": "message-worker",
+                "system_id": "relayim",
+                "timestamp": "2026-11-19T09:05:04.15Z",
+                "value": 0
+              },
+              "time_range": {
+                "from": "2026-11-19T09:04:33.512Z",
+                "to": "2026-11-19T09:05:04.150Z"
+              }
+            },
+            {
+              "citation_id": "E9",
+              "id": "worker_up",
+              "source": "metrics",
+              "source_name": "relayim-prometheus",
+              "content": "worker_up = 0",
+              "resource_id": "worker_up",
+              "timestamp": "2026-11-19T09:05:04.15Z",
+              "score": {
+                "relevance": 0.75,
+                "severity": 0.45,
+                "freshness": 0.6,
+                "confidence": 0.7,
+                "final": 0.628,
+                "reason": "metric evidence"
+              },
+              "metadata": {
+                "citation_id": "E9",
+                "metric_name": "worker_up",
+                "query": "min(up{service=\"message-worker\"})",
+                "service": "message-worker",
+                "system_id": "relayim",
+                "timestamp": "2026-11-19T09:05:04.15Z",
+                "value": 0
+              },
+              "time_range": {
+                "from": "2026-11-19T09:04:33.512Z",
+                "to": "2026-11-19T09:05:04.150Z"
+              }
+            }
+          ]
+        },
+        {
+          "source": "knowledge",
+          "items": [
+            {
+              "citation_id": "E3",
+              "id": "doc_14088d292f685ca5d314fc07_chunk_0000",
+              "source": "knowledge",
+              "source_name": "relayim-runbook://message-delivery.md",
+              "title": "message-delivery",
+              "content": "# RelayIM message-worker 消息投递排障\n\n本手册面向本地 RelayIM 实验，由项目维护者根据已验证的消息链路编写，不是生产事故记录。\n\n发送方收到 SendAck 只证明发布阶段接受，不能证明接收方已看到消息。先固定 UTC 时间窗，并确认目标服务 message-worker，避免混用当前状态和历史数据。\n\n首先查询发布增量 accepted、入库增量 stored、路由积压 route_lag、存储积压 store_lag 和 worker_up。Prometheus increase 是采样估算，不等于精确批次计数。没有样本不能填零。worker_up 为 0 表示抓取失败，可能是进程、网络或监控配置问题。\n\n当 route_lag 大于 0、store_lag 为 0、worker_up 为 0 时，优先检查路由 Worker 可用性及消费组状态。再查询同窗 Kafka heartbeat_expired、rebalance_started、group_stable 和 assignment_received 事件，佐证消费者心跳与重新分配。只看到积压不能直接断定重复投递根因。\n\n人工确认进程和依赖后再决定恢复操作。WatchOps 工具只读，不执行 Docker pause、restart 或数据库写入。恢复后应核对 route_lag 清空、Worker 抓取恢复，并按原始 message_id 检查接受、入库、唯一送达、遗漏和重复。监控恢复不能单独证明消息完整送达。",
+              "resource_id": "doc_14088d292f685ca5d314fc07",
+              "score": {
+                "relevance": 1,
+                "severity": 0.35,
+                "freshness": 0.5,
+                "confidence": 0.7,
+                "final": 0.67,
+                "reason": "knowledge evidence"
+              },
+              "metadata": {
+                "bm25_score": 8.377971,
+                "chunk_id": "doc_14088d292f685ca5d314fc07_chunk_0000",
+                "citation_id": "E3",
+                "document_id": "doc_14088d292f685ca5d314fc07",
+                "metadata": {
+                  "category": "runbook",
+                  "chunk_index": 0,
+                  "content_hash": "14088d292f685ca5d314fc0733b403b48808b20e4ff4c0f6b52adb77c237d682",
+                  "origin": "maintained_local_document",
+                  "rerank_provider": "rule_based",
+                  "rerank_reason": "base_retrieval=8.3780, service_exact_match, content_overlap=0.2500, identifier_exact_match=1, runbook_preference",
+                  "rerank_score": 15.627971,
+                  "retrieval_mode": "bm25",
+                  "retrieval_score": 8.377971,
+                  "service": "message-worker",
+                  "source": "relayim-runbook://message-delivery.md",
+                  "system_id": "relayim",
+                  "title": "message-delivery"
+                },
+                "rerank_fallback_reason": null,
+                "rerank_provider": "rule_based",
+                "rerank_reason": "base_retrieval=8.3780, service_exact_match, content_overlap=0.2500, identifier_exact_match=1, runbook_preference",
+                "rerank_score": 15.627971,
+                "retrieval_mode": "bm25",
+                "rrf_score": 0,
+                "title": "message-delivery",
+                "vector_score": 0
+              }
+            },
+            {
+              "citation_id": "E4",
+              "id": "doc_c65cfe9c1fb86fc6ea0bea37_chunk_0000",
+              "source": "knowledge",
+              "source_name": "relayim-runbook://routing-replay.md",
+              "title": "routing-replay",
+              "content": "# RelayIM Kafka 重放与 Redis Stream 重复投递\n\n本手册记录本地故障实验的排查方法和已知边界。暂停路由 Worker 后可能出现 Kafka 消费组心跳过期、重新入组与重放；不要用这一现象概括所有消息故障。\n\n对同一 message_id，对照 Kafka 记录数、Redis XADD 次数、WebSocket received_frames 中的 event_id 和原始接收次数。唯一消息数等于发送数仍可能存在重复。排除基线消息，不把其他连接或其他事件误算为同一次投递。\n\n本地修复在入队边界使用原子入队与有限期幂等凭据，保留至 Stream 条目被确认和删除之后。该机制有凭据过期、Redis 数据丢失或淘汰等边界，不能推导为生产级 exactly-once。手册只提供排查建议，不能替代当前指标、日志与业务结果证据。",
+              "resource_id": "doc_c65cfe9c1fb86fc6ea0bea37",
+              "score": {
+                "relevance": 1,
+                "severity": 0.35,
+                "freshness": 0.5,
+                "confidence": 0.7,
+                "final": 0.67,
+                "reason": "knowledge evidence"
+              },
+              "metadata": {
+                "bm25_score": 6.52795,
+                "chunk_id": "doc_c65cfe9c1fb86fc6ea0bea37_chunk_0000",
+                "citation_id": "E4",
+                "document_id": "doc_c65cfe9c1fb86fc6ea0bea37",
+                "metadata": {
+                  "category": "runbook",
+                  "chunk_index": 0,
+                  "content_hash": "c65cfe9c1fb86fc6ea0bea37ab970ade2b670363d4ff6af101c55f41b181f25d",
+                  "origin": "maintained_local_document",
+                  "rerank_provider": "rule_based",
+                  "rerank_reason": "base_retrieval=6.5279, service_exact_match, content_overlap=0.1250, identifier_exact_match=1, runbook_preference",
+                  "rerank_score": 13.65295,
+                  "retrieval_mode": "bm25",
+                  "retrieval_score": 6.52795,
+                  "service": "message-worker",
+                  "source": "relayim-runbook://routing-replay.md",
+                  "system_id": "relayim",
+                  "title": "routing-replay"
+                },
+                "rerank_fallback_reason": null,
+                "rerank_provider": "rule_based",
+                "rerank_reason": "base_retrieval=6.5279, service_exact_match, content_overlap=0.1250, identifier_exact_match=1, runbook_preference",
+                "rerank_score": 13.65295,
+                "retrieval_mode": "bm25",
+                "rrf_score": 0,
+                "title": "routing-replay",
+                "vector_score": 0
+              }
+            }
+          ]
+        }
+      ],
+      "recent_message_count": 0,
+      "requested_language": "zh-CN",
+      "response_language": "zh",
+      "session_context_loaded": true,
+      "session_focus_available": true,
+      "session_memory_available": true,
+      "stop_reason": "completed",
+      "summary_version": 0,
+      "total_evidence_count": 9
+    }
+  },
+  "recovery_ms": 5825,
+  "requested": 12,
+  "accepted": 12,
+  "persisted": 12,
+  "unique_delivered": 12,
+  "missing": 0,
+  "duplicates": 0,
+  "recovery_snapshot": {
+    "system_id": "relayim",
+    "service": "message-worker",
+    "from": "2026-11-19T09:04:33.512Z",
+    "to": "2026-11-19T09:05:33.154Z",
+    "collected_at": "2026-11-19T09:05:33.174519583Z",
+    "source": "prometheus",
+    "metrics": [
+      {
+        "id": "accepted",
+        "value": 0,
+        "status": "ok",
+        "query": "sum(increase(relayim_message_publish_total{result=\"success\"}[60s]))"
+      },
+      {
+        "id": "stored",
+        "value": 0,
+        "status": "ok",
+        "query": "sum(increase(relayim_message_store_total{result=\"success\"}[60s]))"
+      },
+      {
+        "id": "publish_p95",
+        "value": null,
+        "status": "no_data",
+        "query": "(histogram_quantile(0.95,sum by(le)(rate(relayim_message_publish_duration_seconds_bucket[60s]))) * 1000) >= 0"
+      },
+      {
+        "id": "publish_errors",
+        "value": null,
+        "status": "no_data",
+        "query": "(100 * (sum(rate(relayim_message_publish_total{result!=\"success\"}[60s])) or vector(0)) / sum(rate(relayim_message_publish_total[60s]))) >= 0"
+      },
+      {
+        "id": "route_lag",
+        "value": 0,
+        "status": "ok",
+        "query": "sum(clamp_min(kafka_consumergroup_lag{consumergroup=~\".*route.*\"}, 0))"
+      },
+      {
+        "id": "store_lag",
+        "value": 0,
+        "status": "ok",
+        "query": "sum(clamp_min(kafka_consumergroup_lag{consumergroup=~\".*store.*\"}, 0))"
+      },
+      {
+        "id": "pending",
+        "value": 0,
+        "status": "ok",
+        "query": "sum(relayim_redis_stream_pending)"
+      },
+      {
+        "id": "connections",
+        "value": 2,
+        "status": "ok",
+        "query": "sum(relayim_websocket_connections)"
+      },
+      {
+        "id": "queue_full",
+        "value": null,
+        "status": "no_data",
+        "query": "sum(increase(relayim_websocket_send_queue_full_total[60s]))"
+      },
+      {
+        "id": "worker_up",
+        "value": 1,
+        "status": "ok",
+        "query": "min(up{service=\"message-worker\"})"
+      }
+    ]
+  },
+  "delivery_counts": {
+    "2123341648833290240": 1,
+    "2123341649701511168": 1,
+    "2123341650561343488": 1,
+    "2123341651412787200": 1,
+    "2123341652423614464": 1,
+    "2123341653367332864": 1,
+    "2123341654227165184": 1,
+    "2123341655128940544": 1,
+    "2123341656110407680": 1,
+    "2123341656974434304": 1,
+    "2123341657901375488": 1,
+    "2123341658887036928": 1
+  },
+  "enqueue_events": [
+    {
+      "message_id": "2123341648833290240",
+      "stream": "relayim-preview:realtime:deliver:realtime-a",
+      "connection_id": "realtime-a-2123341553878441984",
+      "event_digest": "28b9c6111aae834bbc44670edc6b52ed212dc66e2981f4374194e7e2e78fc672"
+    },
+    {
+      "message_id": "2123341648833290240",
+      "stream": "relayim-preview:realtime:deliver:realtime-a",
+      "connection_id": "realtime-a-2123341553836498944",
+      "event_digest": "1f09c9a237b2171950105de263058f4d22d618b0f17270ecbd209dc89befa5dd"
+    },
+    {
+      "message_id": "2123341648833290240",
+      "stream": "relayim-preview:realtime:deliver:realtime-a",
+      "connection_id": "realtime-a-2123341553878441984",
+      "event_digest": "37fe9d2091710e6b485f4200e2601b01e9aff61c0aa3a5cd7ac9bf3f100fac62"
+    },
+    {
+      "message_id": "2123341649701511168",
+      "stream": "relayim-preview:realtime:deliver:realtime-a",
+      "connection_id": "realtime-a-2123341553878441984",
+      "event_digest": "fca4bf38f18e74a981281879bebdb4821de902bad26ea0cea3c565549608b874"
+    },
+    {
+      "message_id": "2123341650561343488",
+      "stream": "relayim-preview:realtime:deliver:realtime-a",
+      "connection_id": "realtime-a-2123341553878441984",
+      "event_digest": "3ee28d7eb6e96548244fc36a4b768ef79b47d3ea8fdb4cfc403402442d8541b5"
+    },
+    {
+      "message_id": "2123341651412787200",
+      "stream": "relayim-preview:realtime:deliver:realtime-a",
+      "connection_id": "realtime-a-2123341553878441984",
+      "event_digest": "6cf476c5a3fe4e1c3836d04f7d7e718561436d09d8c13798aed39dc8d6e88528"
+    },
+    {
+      "message_id": "2123341652423614464",
+      "stream": "relayim-preview:realtime:deliver:realtime-a",
+      "connection_id": "realtime-a-2123341553878441984",
+      "event_digest": "5a5e381cade3b6ee9a0350e8e8ac39c27a1d789d10188073e5e4ee26f934d8f5"
+    },
+    {
+      "message_id": "2123341653367332864",
+      "stream": "relayim-preview:realtime:deliver:realtime-a",
+      "connection_id": "realtime-a-2123341553878441984",
+      "event_digest": "46e179ee6f0e7674dd9618c97f04e02a4ed282503bfb28e6e4bf1375b7075295"
+    },
+    {
+      "message_id": "2123341654227165184",
+      "stream": "relayim-preview:realtime:deliver:realtime-a",
+      "connection_id": "realtime-a-2123341553878441984",
+      "event_digest": "33d4ab23a7f47e155467bb0a4a5bc0103f559ac15b21aac6c56adde5e145916f"
+    },
+    {
+      "message_id": "2123341655128940544",
+      "stream": "relayim-preview:realtime:deliver:realtime-a",
+      "connection_id": "realtime-a-2123341553878441984",
+      "event_digest": "15f04d81cf4fd3011b7d05fe3a2512773173e63bdb3ff61a76498a28253c374f"
+    },
+    {
+      "message_id": "2123341656110407680",
+      "stream": "relayim-preview:realtime:deliver:realtime-a",
+      "connection_id": "realtime-a-2123341553878441984",
+      "event_digest": "33424586e36b33e4c713e6b6e9f0c9052a7eb9dd04229ce0f3d856e7cec33785"
+    },
+    {
+      "message_id": "2123341656974434304",
+      "stream": "relayim-preview:realtime:deliver:realtime-a",
+      "connection_id": "realtime-a-2123341553878441984",
+      "event_digest": "82a1f7e0b14a0c4018b76a312be4964d6bdae5f60f6c33e47f5c5abbec24419c"
+    },
+    {
+      "message_id": "2123341657901375488",
+      "stream": "relayim-preview:realtime:deliver:realtime-a",
+      "connection_id": "realtime-a-2123341553878441984",
+      "event_digest": "eb5ffb370b6a260b82c4e780290428959abdd6054b0d33a16bda1917623d3e2a"
+    },
+    {
+      "message_id": "2123341658887036928",
+      "stream": "relayim-preview:realtime:deliver:realtime-a",
+      "connection_id": "realtime-a-2123341553878441984",
+      "event_digest": "4480d2897195cd5e31e01a870a61d151d5862cadb56cf3373be9c27d3079c5e5"
+    },
+    {
+      "message_id": "2123341649701511168",
+      "stream": "relayim-preview:realtime:deliver:realtime-a",
+      "connection_id": "realtime-a-2123341553836498944",
+      "event_digest": "bdb3047c30bf017e85ed680a5b2021cf8fac15d3743c4c46fe053ece2e41ae56"
+    },
+    {
+      "message_id": "2123341649701511168",
+      "stream": "relayim-preview:realtime:deliver:realtime-a",
+      "connection_id": "realtime-a-2123341553878441984",
+      "event_digest": "c2f3d35d19a46f63bb5da52026bd465aefc455e1f387e9271bfd5c5affbb8a13"
+    },
+    {
+      "message_id": "2123341650561343488",
+      "stream": "relayim-preview:realtime:deliver:realtime-a",
+      "connection_id": "realtime-a-2123341553836498944",
+      "event_digest": "9fd40106e450c78b8ed16ef8c6f2a6350232bcdf6e9b770339d93a2ddd79fd71"
+    },
+    {
+      "message_id": "2123341650561343488",
+      "stream": "relayim-preview:realtime:deliver:realtime-a",
+      "connection_id": "realtime-a-2123341553878441984",
+      "event_digest": "f32609ceed1250fcb4ff5a0297ea659dcae8ecb8d22e28ef571c57985d9b0ab0"
+    },
+    {
+      "message_id": "2123341651412787200",
+      "stream": "relayim-preview:realtime:deliver:realtime-a",
+      "connection_id": "realtime-a-2123341553836498944",
+      "event_digest": "086aa04d8907b9915c901f2a2bcc96b73c80bf96a53ab08da4db6d4ab01dba1d"
+    },
+    {
+      "message_id": "2123341651412787200",
+      "stream": "relayim-preview:realtime:deliver:realtime-a",
+      "connection_id": "realtime-a-2123341553878441984",
+      "event_digest": "f7a7685c1313ffb525d84bffc8a95608503f0edb2c2536dbcede0978b4dd590b"
+    },
+    {
+      "message_id": "2123341652423614464",
+      "stream": "relayim-preview:realtime:deliver:realtime-a",
+      "connection_id": "realtime-a-2123341553836498944",
+      "event_digest": "6da3efa62a836a900ee621856e0a77cf4bf6f5644c04f8221af1fee275a17acc"
+    },
+    {
+      "message_id": "2123341652423614464",
+      "stream": "relayim-preview:realtime:deliver:realtime-a",
+      "connection_id": "realtime-a-2123341553878441984",
+      "event_digest": "fc0ca726d5ddf914f563c63cc20ce29595ad14eb2183cab145b91885867c1c2c"
+    },
+    {
+      "message_id": "2123341653367332864",
+      "stream": "relayim-preview:realtime:deliver:realtime-a",
+      "connection_id": "realtime-a-2123341553836498944",
+      "event_digest": "54be93b080b60a9a59e8dad00d32f6bf24dda817686ac38e16aab17721ce458d"
+    },
+    {
+      "message_id": "2123341653367332864",
+      "stream": "relayim-preview:realtime:deliver:realtime-a",
+      "connection_id": "realtime-a-2123341553878441984",
+      "event_digest": "465f85283ba2f50fcb5c1273b87844f0c7baa4e81e7b0c4cba60cfafc18ab913"
+    },
+    {
+      "message_id": "2123341654227165184",
+      "stream": "relayim-preview:realtime:deliver:realtime-a",
+      "connection_id": "realtime-a-2123341553836498944",
+      "event_digest": "3c5a6d740f14c772840dd0d40cb39d610158528742588899d9d3c9548e75d8df"
+    },
+    {
+      "message_id": "2123341654227165184",
+      "stream": "relayim-preview:realtime:deliver:realtime-a",
+      "connection_id": "realtime-a-2123341553878441984",
+      "event_digest": "01d30c3e53cbafb8ad91a99dc32d287c3bc6325d9b505a72f81fff70ea3e6d43"
+    },
+    {
+      "message_id": "2123341655128940544",
+      "stream": "relayim-preview:realtime:deliver:realtime-a",
+      "connection_id": "realtime-a-2123341553836498944",
+      "event_digest": "a8dfc0ffca903bfcf917d79b0e5d3b919b5275e4387affea4531a29ac242efec"
+    },
+    {
+      "message_id": "2123341655128940544",
+      "stream": "relayim-preview:realtime:deliver:realtime-a",
+      "connection_id": "realtime-a-2123341553878441984",
+      "event_digest": "d804a6c13d5ecfb52c691ff10277c41b23f210977a4336ce5da8c57c252ea71a"
+    },
+    {
+      "message_id": "2123341656110407680",
+      "stream": "relayim-preview:realtime:deliver:realtime-a",
+      "connection_id": "realtime-a-2123341553836498944",
+      "event_digest": "63aeff1c03e544d6632e8a4bb0dea3151e3f5abc74692e39fe3b3f1caa9efff8"
+    },
+    {
+      "message_id": "2123341656110407680",
+      "stream": "relayim-preview:realtime:deliver:realtime-a",
+      "connection_id": "realtime-a-2123341553878441984",
+      "event_digest": "a5ee3ae09ffc167ed8691c83b9c76d4780abe80cabb1cbe97ff7d9341874c549"
+    },
+    {
+      "message_id": "2123341656974434304",
+      "stream": "relayim-preview:realtime:deliver:realtime-a",
+      "connection_id": "realtime-a-2123341553836498944",
+      "event_digest": "f3dcf08b0d8354d577728276f0ed10562dd8ca0d8c2a2ce37a379cbce015beb4"
+    },
+    {
+      "message_id": "2123341656974434304",
+      "stream": "relayim-preview:realtime:deliver:realtime-a",
+      "connection_id": "realtime-a-2123341553878441984",
+      "event_digest": "8e8316d93efb514980e4e33f213239470d53aec74ecb5c733d014ec32d97fa0b"
+    },
+    {
+      "message_id": "2123341657901375488",
+      "stream": "relayim-preview:realtime:deliver:realtime-a",
+      "connection_id": "realtime-a-2123341553836498944",
+      "event_digest": "7d140b8e9c5842287fca9b606e781620527bbe58b235b47cfef7cc6b85977bb2"
+    },
+    {
+      "message_id": "2123341657901375488",
+      "stream": "relayim-preview:realtime:deliver:realtime-a",
+      "connection_id": "realtime-a-2123341553878441984",
+      "event_digest": "f231bc846de79486a5a8289b75653daea041a49d44fd65b21a99040d22ba1ad5"
+    },
+    {
+      "message_id": "2123341658887036928",
+      "stream": "relayim-preview:realtime:deliver:realtime-a",
+      "connection_id": "realtime-a-2123341553836498944",
+      "event_digest": "a9fe44c5988bf2beae2fd9a4f6570bb3cd8257c528b1b374d2f6f20581f71174"
+    },
+    {
+      "message_id": "2123341658887036928",
+      "stream": "relayim-preview:realtime:deliver:realtime-a",
+      "connection_id": "realtime-a-2123341553878441984",
+      "event_digest": "7be3ea478fdc9f2b266ef4096033f18cbfc4eaf47e68304b681123dc5d557ec7"
+    }
+  ],
+  "finished_at": "2026-11-19T09:05:33.178Z"
+}

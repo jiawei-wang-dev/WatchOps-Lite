@@ -15,7 +15,7 @@ var (
 	servicePattern          = regexp.MustCompile(`(?i)\b[a-z][a-z0-9_.-]*(?:-service|_service|\.service|service|gateway)\b`)
 	timeRangePattern        = regexp.MustCompile(`(?i)(?:last|最近|过去)\s*(\d{1,3})\s*(?:m|min|minute|minutes|分钟)`)
 	chineseTenMinutePattern = regexp.MustCompile(`(?:最近|过去)\s*十\s*分钟`)
-	commonServicePattern    = regexp.MustCompile(`(?i)\b(checkout|payment|orders?|cart|catalog|frontend|backend|api|auth|inventory|shipping)\b`)
+	commonServicePattern    = regexp.MustCompile(`(?i)\b(message-worker|checkout|payment|orders?|cart|catalog|frontend|backend|api|auth|inventory|shipping)\b`)
 )
 
 type RuleBasedRecognizer struct{}

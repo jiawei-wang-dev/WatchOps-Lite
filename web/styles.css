@@ -151,6 +151,32 @@
   display: none;
 }
 
+.workspace-tools { margin-top: 12px; }
+.workspace-tools > summary,
+.chat-options > summary,
+.runtime-status-area > summary {
+  cursor: pointer;
+  color: var(--muted);
+  padding: 9px 10px;
+  font-size: 13px;
+}
+.workspace-tools > summary:hover,
+.chat-options > summary:hover,
+.runtime-status-area > summary:hover { color: var(--accent); }
+.chat-options { margin-bottom: 14px; }
+.workspace-tools-list { padding-inline-start: 8px; }
+.runtime-status-area[open] > .status-cluster { margin-top: 8px; }
+.ops-breadcrumb#workspace-breadcrumb { display: inline; color: var(--muted); font-size: 13px; }
+
+@media (max-width: 900px) {
+  .workspace-tools { margin-top: 4px; }
+  .workspace-tools .workspace-tools-list {
+    display: flex;
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+}
+
 #tab-overview {
   max-width: 1240px;
   margin-inline: auto;
@@ -1489,6 +1515,19 @@ select:focus {
   background: var(--accent-soft);
   color: var(--accent);
 }
+
+.diagnosis-result { display: grid; gap: 8px; overflow-wrap: anywhere; }
+.result-counts:not([hidden]) { display: flex; flex-wrap: wrap; gap: 16px; color: var(--muted); font-size: 12px; margin-bottom: 14px; }
+.diagnosis-result .result-lead { border: 1px solid var(--border); border-inline-start: 3px solid var(--accent); border-radius: 10px; padding: 14px 16px; }
+.result-lead p { line-height: 1.65; }
+.diagnosis-result .result-disclosure { border: 1px solid var(--border); border-radius: 8px; min-width: 0; }
+.diagnosis-result .result-disclosure > summary { padding: 10px 12px; cursor: pointer; color: var(--muted); }
+.diagnosis-result .result-disclosure > summary span { margin-inline-start: 6px; font-size: 12px; }
+.diagnosis-result .result-warning > summary { color: #e8b86c; }
+.result-detail { padding: 0 12px 10px; min-width: 0; }
+.result-detail pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.result-actions li > details { margin-top: 6px; }
+.result-actions li > details > summary { font-size: 12px; }
 
 .response-section {
   padding: 18px 0;

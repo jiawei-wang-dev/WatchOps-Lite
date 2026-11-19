@@ -140,6 +140,9 @@ func NewService(
 	return service
 }
 
+// InitializationError lets deployment fail closed rather than serve a broken graph.
+func (s *Service) InitializationError() error { return s.graphErr }
+
 func (s *Service) Execute(ctx context.Context, command Command) (Result, error) {
 	started := time.Now()
 	success := false

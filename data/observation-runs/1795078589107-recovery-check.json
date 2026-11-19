@@ -1,0 +1,12 @@
+{
+  "source_run": "1795078589107.json",
+  "recovery_observation": {
+    "route_lag": 0,
+    "store_lag": 0,
+    "worker_up": 1,
+    "worker_paused": false
+  },
+  "acceptance_status": "failed",
+  "reason": "The original zero-duplicate condition failed with one duplicate frame; recovery does not override that failure.",
+  "external_llm": false
+}

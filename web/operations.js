@@ -153,7 +153,7 @@
       '<div class="detail-actions"><button type="button" class="button secondary" id="record-back">← 调查列表</button>' +
       '<span class="ops-badge">确定性指标与日志诊断</span><span class="ops-badge">' +
       (record.source === "archived_experiment" ? "历史归档回放" : "实时采集归档") +
-      '</span><a class="button secondary" href="/api/v1/operations/investigations/' + escape(record.id) +
+      '</span><button class="button secondary" type="button" data-ops-chat>在聊天 Agent 排查同窗</button><a class="button secondary" href="/api/v1/operations/investigations/' + escape(record.id) +
       '/export">导出证据包 JSON</a><button type="button" class="button secondary" id="record-monitor">查看同窗 Grafana ↗</button>' +
       '<button type="button" class="button secondary" id="record-rerun">同窗重新调查</button></div>' +
       '<div class="record-title"><p class="eyebrow">' + escape(record.id) + '</p><h2>' + escape(record.request.symptom) +
@@ -417,6 +417,10 @@
       if (state.selectedReport) location.assign("/api/v1/operations/experiments/" + state.selectedReport + "?download=true");
     };
     document.addEventListener("click", (event) => {
+      if (event.target.closest("[data-ops-chat]")) {
+        const range = state.record?.request || state.context;
+        window.dispatchEvent(new CustomEvent("watchops:chat-window", {detail:{from:range.from,to:range.to}}));
+      }
       const nav = event.target.closest("[data-ops-nav]"); if (nav) navigate(nav.dataset.opsNav);
       const card = event.target.closest("[data-record]"); if (card) navigate("investigations", card.dataset.record);
       const dashboard = event.target.closest("[data-dashboard]");
@@ -432,7 +436,10 @@
     });
     window.addEventListener("hashchange", applyRoute);
     const loaded = await Promise.allSettled([
-      api("/api/v1/operations/targets").then((targets) => { state.targets = targets; updateDashboard(false); }),
+      api("/api/v1/operations/targets").then((targets) => {
+        state.targets = targets; updateDashboard(false);
+        if (targets.relayim?.chat_enabled === "true") window.dispatchEvent(new Event("watchops:live-profile"));
+      }),
       loadRecords(), loadReports()
     ]);
     if (loaded[0].status === "rejected") $("grafana-help").textContent = "目标配置读取失败，当前使用本地默认链接，请核对 Grafana 地址。";
