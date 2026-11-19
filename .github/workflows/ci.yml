@@ -1,0 +1,45 @@
+name: WatchOps offline checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  WATCHOPS_LLM_ENABLED: "false"
+  WATCHOPS_EVAL_LLM_ENABLED: "false"
+  WATCHOPS_LIVE_CHAT_CHECK: "false"
+
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.10"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Go tests
+        run: go test -count=1 ./...
+      - name: Race tests
+        run: go test -race -count=1 ./...
+      - name: Go vet
+        run: go vet ./...
+      - name: Deterministic script tests
+        run: node --test scripts/*.test.mjs
+      - name: Offline evaluation and replay
+        run: |
+          make eval
+          make eval-intent
+          make eval-retrieval
+          make eval-replay
+          make eval-all
+      - name: Compose configuration
+        run: docker compose -f compose.relayim-chat.yml config --quiet
+      - name: Whitespace checks
+        run: git diff --check
