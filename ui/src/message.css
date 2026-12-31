@@ -1,0 +1,144 @@
+/* Shared composer geometry. Scope and mode are siblings of the text input. */
+.ws-compact-entry{container:message / inline-size}
+.ws-entry{position:relative;min-width:0}
+.ws-location,.ws-location .ws-picker,.ws-location .ws-source,.ws-chooser,.ws-launch,.ws-clue,.ws-clue button,.ws-clue button span,.ws-tool-config,.ws-pocket,.ws-scope-note{display:flex;align-items:center;gap:7px;min-width:0}
+.ws-location{padding:0 3px 5px;min-height:36px;gap:10px}
+.ws-location .ws-picker,.ws-location .ws-source,#studio .ws-location .ws-chooser,#studio .ws-location .ws-bound{font:450 13px/1.4 var(--ws-type);color:#666f79;max-width:32%;height:32px}
+.ws-location .ws-source{margin-left:auto;border-radius:8px;padding:5px 7px}
+.ws-location .ws-source span,.ws-scope-note span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ws-location .ws-source:is(:hover,[aria-expanded=true]){background:#f2f4f6;color:#1b2528}
+.ws-location .ws-chooser svg,.ws-picker svg,.ws-source svg{flex:none}
+#studio .ws-chooser select{text-overflow:ellipsis;min-width:0;field-sizing:content}
+.ws-scope-note{justify-content:center;margin:0 auto 3px;min-height:30px;color:#606973;white-space:nowrap;max-width:100%}
+#studio .ws-scope-note{font-size:12px}
+.ws-scope-note span{min-width:0}
+#studio .ws-prompt>[data-slot=input-group],#studio .ws-phone-compose form{
+ display:flex;align-items:flex-end;flex-flow:row nowrap;gap:6px;min-width:0;width:100%;height:auto;min-height:50px;
+ background:#fff;border:1px solid #bbc2cc;border-radius:10px;padding:7px 7px 7px 14px;outline:0;box-shadow:0 1px 2px #28364804;
+ transition:border-color 120ms,box-shadow 120ms
+}
+#studio .ws-entry :is(.ws-prompt>[data-slot=input-group],.ws-phone-compose form):focus-within{border-color:#7e8e9e;box-shadow:0 0 0 2px #405d780a}
+#studio .ws-entry textarea.ws-text{
+ align-self:center;display:block;box-sizing:border-box;min-width:0;width:0;flex:1 1 0;resize:none;outline:0;
+ background:transparent;box-shadow:none;border:0;border-radius:0;padding:5px 0;margin:0;
+ white-space:pre-wrap;overflow-wrap:anywhere;field-sizing:content;max-height:min(26dvh,190px);min-height:34px;
+ font:400 15px/24px var(--ws-type);color:#1b2228;caret-color:var(--ws-green)
+}
+#studio .ws-entry textarea.ws-text::placeholder{color:#8c9299}
+#studio .ws-entry .ws-message-actions,#studio .ws-prompt [data-align=block-end]>div:first-child{
+ display:flex;flex-direction:row;align-items:center;justify-content:flex-end;flex:none;gap:2px;
+ height:34px;width:auto;padding:0;margin:0;cursor:default
+}
+#studio .ws-message-actions button,#studio .ws-pocket button{
+ display:inline-flex;justify-content:center;align-items:center;gap:0;flex:none;min-width:0;min-height:0;
+ width:32px;height:33px;padding:0;border:0;border-radius:6px;box-shadow:none;background:transparent;
+ cursor:pointer;color:#656e79;outline-offset:1px;transition:background-color 110ms,color 110ms
+}
+#studio .ws-strip-btn svg,#studio .ws-send svg{width:19px;height:19px;stroke-width:1.95}
+#studio .ws-message-actions button:hover:not(:disabled),#studio .ws-strip-btn[aria-expanded=true],#studio .ws-pocket button:hover{background:#f0f2f4;color:#26333c}
+#studio .ws-message-actions .ws-clip-toggle{width:40px}
+#studio .ws-clip-toggle .ws-cut-mark{width:10px;height:12px;stroke-width:2.6}
+#studio .ws-strip-btn .ws-aa{font:480 18px/1 'Inter',sans-serif;letter-spacing:-.05em}
+#studio .ws-message-actions .ws-send,#studio .ws-message-actions .ws-halt{color:var(--ws-green);margin-left:10px;width:34px}
+#studio .ws-message-actions button:disabled{color:#bfc4ca;cursor:default;opacity:1}
+#studio .ws-message-actions .ws-send:not(:disabled):hover{background:#e7f5ee;color:#007254}
+#studio .ws-message-actions .ws-send svg{width:21px;height:21px;stroke-width:1.6}
+#studio .ws-message-actions .ws-send-options{position:relative;width:25px;border-radius:4px}
+.ws-send-options:before{content:'';position:absolute;border-left:1px solid #d7dadd;height:17px;top:50%;left:-1px;transform:translateY(-50%)}
+#studio .ws-send-options svg{width:14px;height:14px;stroke-width:2.1;color:#8a939f}
+#studio .ws-compact-entry[data-expanded=true] .ws-entry :is(.ws-prompt>[data-slot=input-group],form#studio-question:not(.ws-prompt)){flex-direction:column;align-items:stretch}
+#studio .ws-compact-entry[data-expanded=true] textarea.ws-text{width:100%;flex:none;height:clamp(78px,24dvh,222px);max-height:30dvh}
+#studio .ws-compact-entry[data-expanded=true] .ws-message-actions{align-self:flex-end}
+#studio .ws-up-menu,#studio .ws-entry .ws-suggest{
+ position:absolute;inset:auto 0 calc(100% + 5px);z-index:48;box-sizing:border-box;
+ width:100%;height:auto;max-width:100%;max-height:var(--menu-room,50dvh);
+ overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
+ background:white;border:1px solid #e0e4e6;border-radius:13px;
+ box-shadow:0 5px 22px rgba(22,32,43,.065),0 1px 4px rgba(22,32,43,.025);
+ animation:entry-list 130ms ease-out
+}
+@keyframes entry-list{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#studio .ws-up-menu,#studio .ws-entry .ws-suggest{animation:none}}
+#studio .ws-up-menu [cmdk-root],#studio .ws-up-menu [cmdk-list]{height:auto;max-height:none;display:block;overflow:visible;background:transparent}
+#studio .ws-up-menu [cmdk-root]{padding:5px;outline:none}
+#studio .ws-up-menu [cmdk-group]{padding:0}
+#studio .ws-up-menu [cmdk-group-heading]{font:500 12px/1.4 var(--ws-type);padding:6px 10px 3px;color:#838991}
+#studio .ws-up-menu .ws-pick{
+ display:flex;align-items:center;gap:10px;min-height:34px;padding:5px 10px;border-radius:8px;color:#383e45;
+ font:400 14px/1.4 var(--ws-type);cursor:pointer;min-width:0
+}
+#studio .ws-up-menu .ws-pick[data-selected=true]{background:#f3f4f4;color:#14191d}
+#studio .ws-up-menu .ws-pick>svg{flex:none;color:#7c858e;width:17px;height:17px;stroke-width:1.8}
+#studio .ws-up-menu .ws-pick .ws-chosen{margin-left:auto;color:var(--ws-green)}
+#studio .ws-pick-copy{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 9px;min-width:0}
+#studio .ws-pick-copy b{font-weight:480}
+#studio .ws-pick-copy small{color:#788088;font-size:12px;font-weight:410}
+#studio .ws-pick kbd{margin-left:auto;background:#f3f4f5;border-radius:4px;color:#67727e;padding:1px 5px;white-space:nowrap;font:450 11.5px/1.45 var(--ws-type)}
+#studio .ws-up-menu[data-kind=emoji]{width:min(100%,352px);left:auto;--emoji-picker-height:min(382px,calc(var(--menu-room,50dvh) - 2px));--emoji-picker-width:100%}
+#studio .ws-up-menu[data-kind=emoji] button{cursor:pointer}
+#studio .ws-pocket{justify-content:space-between;gap:3px;margin:5px 6px 0}
+#studio .ws-pocket button{flex:1 1 0;height:40px;gap:7px;color:#535e66}
+#studio .ws-pocket .ws-strip-btn svg{width:17px;height:17px;flex:none}
+#studio .ws-pocket .ws-strip-btn span:not(.ws-aa){font:450 13px/1.3 var(--ws-type);white-space:nowrap}
+#studio .ws-pocket .ws-strip-btn .ws-aa{font-size:17px}
+@media(min-width:360px){#studio .ws-pocket .ws-emoji-toggle{display:none}}
+@media(max-width:375px){
+ #studio .ws-pocket button{gap:4px}
+ #studio .ws-pocket .ws-strip-btn span:not(.ws-aa){font-size:12px}
+ :lang(en) #studio .ws-pocket .ws-strip-btn span:not(.ws-aa){display:none}
+}
+#studio .ws-tool-config{margin:2px 12px;padding:4px 0;justify-content:space-between;border-bottom:1px solid #eceef0}
+#studio .ws-tool-config .ws-chooser{min-height:38px;max-width:53%;padding:0 2px;font-size:14px}
+#studio .ws-tool-config .ws-chooser svg{flex:none}
+#studio .ws-tool-config .ws-chooser select{font-size:14px}
+#studio .ws-up-menu[data-kind=emoji] [role=grid]{max-width:100%}
+@container message (max-width:590px){
+ #studio .ws-message-actions :is(.ws-format-toggle,.ws-expand,.ws-clip-toggle){display:none}
+ #studio .ws-message-actions .ws-send{margin-left:2px}
+ .ws-location{gap:2px}
+ #studio .ws-location :is(.ws-picker,.ws-chooser,.ws-bound,.ws-source){padding-inline:4px;font-size:12px;gap:4px}
+}
+@container message (max-width:470px){
+ #studio .ws-message-actions button{width:31px}
+ #studio .ws-message-actions .ws-send-options{width:22px}
+ #studio .ws-location .ws-chooser>svg{display:none}
+}
+@media(max-width:639px){
+ #studio .ws-phone-compose form{align-items:flex-end;padding:4px 3px 4px 11px;gap:3px;min-height:50px}
+ #studio .ws-entry .ws-phone-compose textarea.ws-text{font-size:16px;min-height:40px;padding:8px 0}
+ #studio .ws-message-actions{height:40px;gap:0}
+ #studio .ws-message-actions button,#studio .ws-message-actions .ws-send{height:40px;width:38px;margin:0}
+ #studio .ws-message-actions .ws-send-options{width:28px}
+ #studio .ws-message-actions .ws-format-toggle,#studio .ws-message-actions :is(.ws-format-toggle,.ws-expand,.ws-clip-toggle){display:none}
+ #studio .ws-up-menu .ws-pick{min-height:39px;font-size:14px}
+ #studio .ws-up-menu[data-kind=emoji]{width:100%}
+ #studio .ws-compact-entry[data-expanded=true] .ws-phone-compose textarea{height:clamp(80px,21dvh,180px)}
+}
+@media(max-width:359px){
+ #studio .ws-message-actions .ws-emoji-toggle,#studio .ws-message-actions .ws-tool-mention{display:none}
+}
+
+
+#studio .ws-user{overflow-wrap:anywhere;min-width:0}
+#studio .ws-user :is(div,ul,blockquote,pre)+:is(div,ul,blockquote,pre){margin-top:6px}
+#studio .ws-user blockquote{border-inline-start:3px solid #bbc7c1;padding-left:10px;color:#535d59}
+#studio .ws-user ul{padding-left:1.3em;list-style:disc}
+#studio .ws-user pre{max-width:100%;font:13px/1.5 var(--ui-num);overflow:auto}
+#studio .ws-user code{padding:1px 4px;background:#dfe9e5;border-radius:4px;font:13px/1.6 var(--ui-num)}
+#studio .ws-user pre code{padding:3px 5px;display:block;white-space:pre;min-width:fit-content}
+#studio .ws-up-menu .ws-pick .ws-pick-copy{font-size:14px;color:#333a42}
+#studio .ws-up-menu .ws-pick .ws-pick-copy small{line-height:1.45;font-size:12px}
+@container message (min-width:591px){#studio .ws-pocket{display:none}}
+@media(max-width:639px){
+ #studio .ws-up-menu .ws-pick .ws-pick-copy{font-size:15px}
+ #studio .ws-compact-entry[data-expanded=true] .ws-message-actions{width:100%;justify-content:space-between}
+ #studio .ws-compact-entry[data-expanded=true] .ws-message-actions :is(.ws-format-toggle,.ws-expand,.ws-emoji-toggle,.ws-tool-mention,.ws-clip-toggle){display:inline-flex;width:32px}
+ #studio .ws-compact-entry[data-expanded=true] .ws-message-actions .ws-clip-toggle{width:36px}
+ #studio .ws-compact-entry[data-expanded=true] .ws-pocket{display:none}
+ #studio .ws-up-menu[data-kind=emoji]{--emoji-picker-height:min(390px,max(208px,calc(var(--menu-room) - 2px)))}
+ #studio .ws-up-menu .ws-pick .ws-pick-copy small{font-size:12px}
+ #studio .ws-pocket{display:flex}
+}
+#studio .ws-home>.ws-start{max-height:var(--ws-intro-space,none);margin-block-end:auto}
+#studio .ws-home[data-hide-question] .ws-hero{visibility:hidden}
+#studio .ws-pick-copy small{text-wrap:pretty}

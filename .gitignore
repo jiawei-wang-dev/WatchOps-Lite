@@ -12,3 +12,16 @@ configs/config.local.json
 .idea/
 .vscode/
 .DS_Store
+
+# Local investigation data and optional component inputs
+/var/
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.db
+*.db-*
+/ui/src/components/
+/ui/src/lib/
+/ui/component-build.json
+/ui/node_modules/
+/mcp/watchops-mcp

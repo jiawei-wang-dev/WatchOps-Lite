@@ -10,6 +10,27 @@ WatchOps-Lite 将一次故障提问转化为有边界的排查工作流，结合
 
 `Go` · `Eino` · `RAG` · `Tool Calling` · `Multi-Agent` · `Evaluation`
 
+## 体验调查工作区
+
+[工作区说明](docs/investigation-workspace.md) · [Trace 瀑布图](docs/images/inspector/trace.png) · [历史证据关系图](docs/images/inspector/evidence.png)
+
+在仓库根目录运行以下命令，打开 [本机工作区](http://127.0.0.1:4821/#/chat?project=commerce&service=payment)。默认关闭外部模型，历史会话保存在本机 SQLite。无需先启动 Docker。
+
+```sh
+WATCHOPS_LOCAL_SESSIONS=1 WATCHOPS_ARCHIVE=./var/workspace.sqlite go run ./cmd/server -config configs/workspace.example.json
+```
+
+选择「多 Agent 协作」，输入「查 Payment 的指标、慢 Trace、错误日志和告警」。在执行树点「核对调用链」和「定位 Span」，再切到关系图核对证据。Trace 计时来自本轮 Go 执行，Payment 的业务数据为演练样本。
+
+![多 Agent 取证与执行回看](docs/images/inspector/execution.png)
+
+## 本地入口
+
+- [离线演示](http://127.0.0.1:8080/demo) 也可直接打开 `web/demo.html`。多项目的吞吐量、错误率、P95 和 CPU 曲线均为模拟。历史实验与离线样本分别标注。手动调查保存在当前浏览器，不会写入 API、访问监控服务或调用模型。
+- [API 控制台](http://127.0.0.1:8080/) 保留真实接口，数据取决于所选配置。实时运维适配目前仅支持 RelayIM 的 `message-worker`。演示中新建的项目不会开通数据源。
+- 在仓库根目录执行 `go run ./cmd/server -config configs/config.json` 可体验两个入口。端口随配置变化。历史分析使用已校验的本地归档或内嵌快照，缺失或变更的实验说明会标为不可用。完整聊天与存储依赖见下方快速开始。
+
+
 [架构](#架构) · [快速开始](#快速开始) · [Agent 设计](#深入设计) · [评测](#评测) · [可观测性](#可观测性) · [文档](#文档)
 
 ---
@@ -662,3 +683,5 @@ curl --fail-with-body http://localhost:8080/api/v1/feedback \
 ## License
 
 项目使用 Apache License 2.0，详见 [LICENSE](LICENSE)。
+
+[前端构建说明](ui/README.md) · [第三方组件许可](THIRD_PARTY_NOTICES.md)

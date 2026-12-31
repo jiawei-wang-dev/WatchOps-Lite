@@ -1,113 +1,40 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-accent="green">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
     <meta name="description" content="WatchOps-Lite local Agent operations console">
     <title>WatchOps-Lite 智能排障控制台</title>
     <link rel="stylesheet" href="/web/styles.css">
+    <link rel="stylesheet" href="/web/workbench.css">
+    <link rel="stylesheet" href="/web/console.css">
+    <link rel="stylesheet" href="/web/catalog.css">
+    <link rel="stylesheet" href="/web/signals.css">
+    <link rel="stylesheet" href="/web/observatory.css">
   </head>
   <body>
-    <div class="app-shell overview-mode">
-      <aside class="sidebar">
-        <div class="brand">
-          <div class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" role="img">
-              <path d="M4 12h3l2-6 4 12 2-6h5"></path>
-            </svg>
-          </div>
-          <div>
-            <strong>WatchOps-Lite</strong>
-            <span data-i18n="brand.console">智能排障控制台</span>
-          </div>
-        </div>
-
-        <nav class="nav-list" aria-label="Console sections">
-          <button class="nav-item active" type="button" data-tab="overview" aria-current="page">
-            <span class="nav-icon" aria-hidden="true">◫</span><span data-i18n="nav.overview">服务总览</span>
-          </button>
-          <button class="nav-item" type="button" data-tab="chat">
-            <span class="nav-icon">C</span><span data-i18n="nav.chat">对话诊断</span>
-          </button>
-          <button class="nav-item" type="button" data-tab="monitoring"><span class="nav-icon">▦</span><span>监控看板</span></button>
-        </nav>
-        <details class="workspace-tools">
-          <summary data-i18n="nav.more">更多工具</summary>
-          <nav class="nav-list workspace-tools-list" aria-label="Additional console tools">
-          <button class="nav-item" type="button" data-tab="investigations"><span class="nav-icon">⌕</span><span>调查记录</span></button>
-          <button class="nav-item" type="button" data-tab="experiments"><span class="nav-icon">⇄</span><span>故障实验</span></button>
-          <button class="nav-item" type="button" data-tab="stream">
-            <span class="nav-icon">S</span><span data-i18n="nav.stream">流式执行轨迹</span>
-          </button>
-          <button class="nav-item" type="button" data-tab="evidence">
-            <span class="nav-icon">E</span><span data-i18n="nav.evidence">证据</span>
-          </button>
-          <button class="nav-item" type="button" data-tab="knowledge">
-            <span class="nav-icon">K</span><span data-i18n="nav.knowledge">知识库 / 记忆</span>
-          </button>
-          <button class="nav-item" type="button" data-tab="eval">
-            <span class="nav-icon">F</span><span data-i18n="nav.eval">评测 / 反馈</span>
-          </button>
-          </nav>
-        </details>
-
-        <div class="sidebar-context">
-          <p class="eyebrow" data-i18n="context.latest">最近上下文</p>
-          <div class="id-row">
-            <span data-i18n="context.request">请求</span>
-            <button id="sidebar-request-id" class="copy-value" type="button" data-copy="" title="Copy request ID">—</button>
-          </div>
-          <div class="id-row">
-            <span data-i18n="context.trace">Trace</span>
-            <button id="sidebar-trace-id" class="copy-value" type="button" data-copy="" title="Copy trace ID">—</button>
-          </div>
-          <div class="sidebar-links">
-            <a href="http://localhost:16686" target="_blank" rel="noreferrer">Jaeger</a>
-            <a href="http://localhost:3000" target="_blank" rel="noreferrer">Grafana</a>
-            <a href="http://localhost:9090" target="_blank" rel="noreferrer">Prometheus</a>
-          </div>
-        </div>
-      </aside>
-
-      <main class="main-workspace">
-        <header class="page-header">
-          <span class="ops-breadcrumb" id="workspace-breadcrumb">运维工作台　/　服务总览</span>
-          <div class="hero-top-row">
-            <div class="hero-copy">
-              <h1 data-i18n="header.title">WatchOps-Lite</h1>
-              <p class="hero-console-title" data-i18n="header.eyebrow">智能排障控制台</p>
-              <p class="hero-description" data-i18n="header.subtitle">OnCall Agent · 证据驱动 · 可观测</p>
-            </div>
+    <div id="watch-shell"></div>
+          <div class="mast-actions">
+            <a class="demo-entry" href="/demo" target="_blank" rel="noopener"><span class="zh">离线演示</span><span class="en">Offline demo</span><span aria-hidden="true"> ↗</span></a>
             <div class="language-switch" role="group" aria-label="Interface language">
               <button class="language-button active" type="button" data-lang="zh" aria-pressed="true">中文</button>
               <button class="language-button" type="button" data-lang="en" aria-pressed="false">English</button>
             </div>
+            <button type="button" id="show-context" aria-haspopup="dialog"><span class="zh">运行详情</span><span class="en">Runtime</span><span aria-hidden="true"> ↗</span></button>
           </div>
-          <details class="runtime-status-area">
-            <summary data-i18n="nav.runtime">运行状态与诊断能力</summary>
-            <div id="runtime-status-cluster" class="status-cluster" aria-label="Runtime capabilities">
-              <span id="status-eino" class="status-pill unknown"><i></i><span><b>Eino Graph</b><small data-i18n="status.unknown">状态未知</small></span></span>
-              <span id="status-tools" class="status-pill unknown"><i></i><span><b>Tool Runtime</b><small data-i18n="status.unknown">状态未知</small></span></span>
-              <span id="status-redis" class="status-pill unknown"><i></i><span><b>Redis Memory</b><small data-i18n="status.unknown">状态未知</small></span></span>
-              <span id="status-mysql" class="status-pill unknown"><i></i><span><b>MySQL Memory</b><small data-i18n="status.unknown">状态未知</small></span></span>
-              <span id="status-sse" class="status-pill unknown"><i></i><span><b>SSE Streaming</b><small data-i18n="status.not_run">请先执行一次流式排查</small></span></span>
-              <span id="status-llm" class="status-pill unknown"><i></i><span><b data-i18n="status.llm_title">LLM 执行</b><small data-i18n="status.unknown">状态未知</small></span></span>
-            </div>
-            <details class="status-help">
-              <summary data-i18n="status.why_not_active">为什么没亮？</summary>
-              <ul>
-                <li data-i18n="status.help_redis">Redis Memory 未知通常表示还没有执行 Chat，或本次没有会话历史。</li>
-                <li data-i18n="status.help_mysql">MySQL Memory 未显示绿色不代表容器未启动，可能只是本次没有长期记忆命中。</li>
-                <li data-i18n="status.help_config">Docker 中 MySQL 运行不等于应用启用了 MySQL 长期记忆。</li>
-                <li data-i18n="status.help_action">请先执行一次 Chat 或流式排查后查看状态。</li>
-              </ul>
-            </details>
-          </details>
-        </header>
 
+    <div class="app-shell overview-mode case-mode">
+      <div id="studio" class="wo-native" hidden></div>
+      <main class="main-workspace">
         <div class="workspace-context" id="workspace-context" hidden>
-          <div><span class="eyebrow">调查范围</span><strong id="context-target">RelayIM / message-worker</strong></div>
-          <div class="context-options">
+          <div class="context-title">
+            <div><strong id="context-target">RelayIM / message-worker</strong></div>
+            <button type="button" class="button secondary" id="time-toggle" aria-expanded="false" aria-controls="time-controls ops-fixed-controls">
+              <span data-i18n="ops.edit_time">时间设置</span>
+              <svg class="wi" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="context-options" id="time-controls">
             <label for="ops-range">时间</label><select id="ops-range"><option value="5">最近 5 分钟</option><option value="15">最近 15 分钟</option><option value="30">最近 30 分钟</option><option value="60">最近 1 小时</option><option value="fixed">固定历史窗口</option></select>
             <label class="toggle-label"><input type="checkbox" id="ops-auto">15 秒自动刷新</label>
             <button class="button secondary" id="ops-refresh" type="button">刷新</button>
@@ -115,92 +42,69 @@
           <div id="ops-fixed-controls" class="fixed-controls" hidden><label>起点 UTC<input id="ops-from" type="datetime-local" step="1"></label><label>终点 UTC<input id="ops-to" type="datetime-local" step="1"></label><button id="ops-apply" type="button" class="button secondary">应用时间窗</button></div>
           <div class="context-foot"><span id="context-window">等待数据</span><span id="ops-live-status" role="status" aria-live="polite">等待查询</span></div>
         </div>
-        <section id="tab-overview" class="tab-panel active" aria-labelledby="overview-title">
-          <div class="ops-heading"><div><p class="eyebrow">OPERATIONS WORKSPACE</p><h2 id="overview-title">服务总览</h2><p>从运行信号开始，保留每一次调查的证据。</p></div><span class="ops-badge" id="ops-source-badge">等待数据源</span></div>
+        <section id="tab-settings" class="tab-panel wo-native" aria-labelledby="ws-settings-title"></section>
+        <section id="tab-overview" class="tab-panel active hub" aria-label="Workspace"></section>
+        <section id="tab-cases" class="tab-panel hub" aria-label="Case library"></section>
+        <section id="tab-library" class="tab-panel hub" aria-label="Knowledge center"></section>
+        <section id="tab-relayim" class="tab-panel wb" aria-label="RelayIM"></section>
+        <section id="tab-replay" class="tab-panel wb" aria-label="Incident investigation"></section>
+        <section class="signal-surface" id="signal-workspace" hidden></section>
+        <section id="tab-live" class="tab-panel" aria-labelledby="overview-title">
+          <div class="ops-heading"><div><p class="eyebrow">OPERATIONS WORKSPACE</p><h2 id="overview-title" data-i18n="nav.live">运行信号</h2><p>从运行信号开始，保留每一次调查的证据。</p></div><span class="ops-badge" id="ops-source-badge">等待数据源</span></div>
+          <div class="archive-guide" id="archive-guide" hidden>
+            <span data-i18n="ops.unavailable">当前未取得运行信号。可以先查看已经核验的历史案例。</span>
+            <button type="button" data-ops-nav="replay" data-i18n="ops.open_case">查看故障调查</button>
+          </div>
           <div class="ops-stats" id="live-metrics"></div>
           <div class="workspace-grid">
             <article class="ops-card"><div class="ops-card-head"><h3>当前运行信号</h3><span class="ops-badge">Prometheus</span></div><div id="live-signals" class="signal-list"></div><p class="inline-note">窗口增量为采样估算。空样本和采集失败会限制诊断结论。</p></article>
             <article class="ops-card"><p class="eyebrow">DETERMINISTIC DIAGNOSIS</p><h3>调查消息投递异常</h3><label for="ops-symptom">症状描述</label><textarea id="ops-symptom" rows="3" maxlength="600">发送方收到 SendAck，但接收方未收到消息，请检查发布、入库和路由阶段。</textarea><button type="button" class="button primary" id="ops-investigate">创建调查并采集证据 →</button><p class="inline-note">固定只读指标与真实日志分析，外部模型调用为 0。</p></article>
           </div>
-          <div class="section-heading split"><h3>最近调查</h3><button class="button secondary" data-ops-nav="investigations" type="button">查看全部 →</button></div>
+          <div id="recent-heading" class="section-heading split"><h3>最近调查</h3><button class="button secondary" data-ops-nav="investigations" type="button">查看全部 →</button></div>
           <div id="recent-investigations" class="investigation-list"></div>
-          <div class="section-heading split"><h3>故障验证</h3><button class="button secondary" data-ops-nav="experiments" type="button">查看实验 →</button></div>
+
           <div id="experiment-summary" class="ops-card">正在读取实验记录…</div>
         </section>
         <section id="tab-investigations" class="tab-panel" aria-labelledby="investigations-title">
           <div class="ops-heading"><div><p class="eyebrow">INVESTIGATIONS</p><h2 id="investigations-title">调查记录</h2><p>固定现场、证据引用与人工复核。</p></div><button class="button secondary" id="ops-reload-records" type="button">重新加载列表</button></div>
           <div id="investigation-error" role="alert" hidden></div>
+          <div class="wo-native" data-desk="records"></div>
           <div id="investigation-list" class="investigation-list"></div>
           <div id="investigation-detail" hidden></div>
         </section>
         <section id="tab-monitoring" class="tab-panel" aria-labelledby="monitoring-title">
           <div class="ops-heading"><div><p class="eyebrow">OBSERVABILITY</p><h2 id="monitoring-title">监控看板</h2><p>沿用当前时间范围，深入原始指标。</p></div><button class="button secondary" id="grafana-fullscreen" type="button">全屏看板</button></div>
           <div class="ops-views" id="dashboard-cards"></div>
-          <div class="ops-card ops-monitor"><div class="ops-card-head"><h3 id="dashboard-title">RelayIM 消息可靠性</h3><a id="ops-grafana-open" href="http://localhost:3001" target="_blank" rel="noreferrer">在 Grafana 打开 ↗</a></div><div class="ops-monitor-controls"><label for="ops-grafana-dashboard">仪表盘</label><select id="ops-grafana-dashboard"><option value="relay-messaging">RelayIM Messaging &amp; Reliability</option><option value="relay-system">RelayIM System Overview</option><option value="watchops">WatchOps Runtime</option></select><button id="ops-grafana-load" class="button primary" type="button">加载看板</button></div><p id="grafana-help" class="inline-note">首次查看前请确认对应 Grafana 实例已启动。内嵌受登录会话与嵌入设置影响，可在新窗口打开。</p><iframe id="ops-grafana-frame" title="Grafana 监控看板" referrerpolicy="no-referrer" hidden></iframe></div>
+          <div class="ops-card ops-monitor"><div class="ops-card-head"><h3 id="dashboard-title">RelayIM 消息可靠性</h3><a id="ops-grafana-open" href="http://localhost:3001/?theme=light" target="_blank" rel="noreferrer">在 Grafana 打开 ↗</a></div><div class="ops-monitor-controls"><button id="ops-grafana-load" class="button primary" type="button">加载看板</button></div><p id="grafana-help" class="inline-note">首次查看前请确认对应 Grafana 实例已启动。内嵌受登录会话与嵌入设置影响，可在新窗口打开。</p><iframe id="ops-grafana-frame" title="Grafana 监控看板" referrerpolicy="no-referrer" hidden></iframe></div>
         </section>
         <section id="tab-experiments" class="tab-panel" aria-labelledby="experiments-title">
-          <div class="ops-heading"><div><p class="eyebrow">FAILURE REPLAY</p><h2 id="experiments-title">故障实验</h2><p>保留失败记录，按原条件验证修复。</p></div><span class="ops-badge">本地真实故障注入记录</span></div>
-          <div class="experiment-toolbar"><label>选择运行<select id="experiment-select"></select></label><label>对比基线<select id="experiment-baseline"></select></label><button type="button" class="button secondary" id="experiment-download">下载原始报告</button></div>
-          <div id="experiment-detail"></div>
+          <div class="ops-heading">
+            <div><h2 id="experiments-title"><span class="zh">投递实验报告</span><span class="en">Delivery report</span></h2></div>
+            <button type="button" class="button secondary" id="experiment-download">↓ <span class="zh">下载原始报告</span><span class="en">Download JSON</span></button>
+          </div>
+          <div class="report-controls" hidden>
+            <label><span class="zh">当前批次</span><span class="en">Current run</span><select id="experiment-select"></select><small id="run-date"></small></label>
+            <button type="button" id="swap-runs" aria-label="Swap runs" title="交换批次 / Swap">⇄</button>
+            <label><span class="zh">对比基线</span><span class="en">Baseline</span><select id="experiment-baseline"></select><small id="base-date"></small></label>
+          </div>
+          <div id="experiment-detail"><div role="status"><span class="zh">读取历史报告…</span><span class="en">Loading archive…</span></div></div>
         </section>
 
-        <section id="tab-chat" class="tab-panel" aria-labelledby="Chat Console">
+        <section id="tab-chat" class="tab-panel" aria-labelledby="title-chat">
           <div class="section-heading">
             <div>
-              <p class="eyebrow" data-i18n="chat.eyebrow">故障调查</p>
-              <h2 data-i18n="chat.title">对话诊断</h2>
-              <p>Single Agent / Multi Agent 对话入口。RelayIM 的固定窗口指标与日志诊断从服务总览进入。</p>
+              <h2 id="title-chat" data-i18n="chat.title">对话诊断</h2>
             </div>
           </div>
 
-          <div class="card input-card">
-            <details class="chat-options">
-              <summary data-i18n="nav.chat_options">会话与执行设置</summary>
-            <div class="mode-selector" role="group" aria-label="Agent execution mode">
-              <div>
-                <span class="field-label" data-i18n="multi.mode_label">执行模式</span>
-                <small data-i18n="multi.mode_hint">Single-Agent 默认；Multi-Agent 用于展示有边界的角色协作。</small>
-              </div>
-              <div class="mode-buttons">
-                <button class="mode-button active" type="button" data-agent-mode="single" aria-pressed="true" data-i18n="multi.single_mode">Single-Agent</button>
-                <button class="mode-button" type="button" data-agent-mode="multi" aria-pressed="false" data-i18n="multi.multi_mode">Multi-Agent</button>
-              </div>
-            </div>
-            <div class="form-row">
-              <label for="session-id" data-i18n="chat.session_id">Session ID</label>
-              <input id="session-id" type="text" value="demo-console-session" autocomplete="off">
-            </div>
-            </details>
-            <div class="form-row">
-              <label for="message" data-i18n="chat.question">可靠性问题</label>
-              <textarea id="message" rows="4" data-i18n-placeholder="chat.question_placeholder">过去 20 分钟 checkout 服务错误率为什么升高？</textarea>
-              <div id="live-chat-note" class="inline-note" hidden>RelayIM 真实数据工具已启用，禁用 mock 回退。模型或工具不可用时会明确降级。
-                <p id="chat-window-note">聊天默认查询最近 20 分钟。</p>
-                <button type="button" class="button secondary" id="live-chat-prefill">填写 RelayIM 排障问题</button>
-                <button type="button" class="button secondary" id="live-chat-reset-window">恢复滚动窗口</button>
-              </div>
-            </div>
-            <div class="preset-block">
-              <span class="field-label" data-i18n="chat.presets">预设排查问题</span>
-              <div id="preset-queries" class="chip-list">
-                <button type="button" class="query-chip" data-preset="error_rate" data-i18n="preset.error_rate">checkout 错误率升高</button>
-                <button type="button" class="query-chip" data-preset="payment_timeout" data-i18n="preset.payment_timeout">payment 超时导致 checkout 失败</button>
-                <button type="button" class="query-chip" data-preset="slow_trace" data-i18n="preset.slow_trace">分析慢 Trace</button>
-                <button type="button" class="query-chip" data-preset="runbook" data-i18n="preset.runbook">检索 checkout runbook</button>
-                <button type="button" class="query-chip" data-preset="alerts" data-i18n="preset.alerts">检查 checkout 活跃告警</button>
-                <button type="button" class="query-chip" data-preset="topology" data-i18n="preset.topology">查看 checkout 服务拓扑</button>
-              </div>
-            </div>
-            <div class="button-row">
-              <button id="send-chat" class="button primary" type="button">
-                <span class="button-label" data-i18n="chat.send">发送</span>
-              </button>
-              <button id="send-stream" class="button secondary" type="button">
-                <span class="button-label" data-i18n="chat.stream">流式排查</span>
-              </button>
-              <button class="button secondary" type="button" data-open-tab="evidence" data-i18n="nav.evidence">证据</button>
-            </div>
-          </div>
+          <div id="history-warning" role="status" hidden></div>
+          <div id="thread" aria-label="Conversation"></div>
+          <div id="diagnosis-notice" class="inline-note" role="status" hidden></div>
+          <section id="run-desk" hidden class="card" aria-labelledby="run-title">
+            <header><strong id="run-title"><span class="zh">执行过程</span><span class="en">Execution</span></strong><span id="run-status" role="status"></span><button type="button" id="run-all" hidden></button></header>
+            <div class="run-text"><p id="run-question"></p></div>
+            <div id="run-flow"><div id="run-list"></div><div id="run-inspector"></div></div>
+          </section>
 
           <div id="multi-agent-panel" class="card multi-agent-panel" hidden>
             <div class="card-heading">
@@ -222,9 +126,9 @@
             <div class="card-heading">
               <div>
                 <p class="eyebrow" data-i18n="chat.output">Agent 输出</p>
-                <h3 data-i18n="chat.latest_response">最近回答</h3>
+                <h3 data-i18n="chat.latest_response">请求已返回</h3>
               </div>
-              <span id="response-status" class="badge neutral" data-i18n="chat.waiting">等待中</span>
+              <span id="response-status" class="badge neutral">等待中</span>
             </div>
             <div id="response-summary" class="result-counts" hidden></div>
             <div id="chat-response" class="empty-state">
@@ -232,29 +136,29 @@
               <h4 data-i18n="chat.empty_title">请先发起一次对话诊断</h4>
               <p data-i18n="chat.empty_body">这里将展示结论、证据、处理建议和局限性。</p>
             </div>
+            <button hidden class="button secondary" type="button" id="save-chat-case"><span class="zh">整理为案例</span><span class="en">Create case</span></button>
           </div>
-        </section>
-
-        <section id="tab-stream" class="tab-panel" aria-labelledby="Streaming Trace">
+          <details class="run-archive" id="archive-stream" hidden><summary><span class="zh">末轮执行统计与事件</span><span class="en">Latest run statistics and events</span></summary><section id="tab-stream" class="pending" aria-labelledby="title-stream">
           <div class="section-heading split">
             <div>
               <p class="eyebrow" data-i18n="stream.eyebrow">实时执行</p>
-              <h2 data-i18n="stream.title">流式执行轨迹</h2>
+              <h2 id="title-stream" data-i18n="stream.title">流式执行轨迹</h2>
               <p data-i18n="stream.description">展示 SSE 端点返回的安全执行进度，不包含私有推理过程。</p>
             </div>
             <button id="start-stream" class="button primary" type="button">
               <span class="button-label" data-i18n="stream.start">开始流式排查</span>
             </button>
           </div>
+          <div class="dx-start"><div class="wo-native" data-desk="stream"></div></div><strong id="stream-question" hidden></strong>
           <div class="card stream-summary-card">
             <div class="card-heading">
               <div>
                 <p class="eyebrow" data-i18n="stream.summary_eyebrow">运行概览</p>
                 <h3 data-i18n="stream.execution_summary">执行摘要</h3>
               </div>
-              <span id="stream-summary-status" class="badge neutral" data-i18n="stream.not_started">未开始</span>
+              <span id="stream-summary-status" class="badge neutral" role="status">未开始</span>
             </div>
-            <div id="stream-summary" class="metric-grid stream-metrics">
+            <p id="dx-stream-source" class="dx-question-line"></p><div id="stream-summary" class="metric-grid stream-metrics">
               <article><span data-i18n="common.status">状态</span><strong data-i18n="stream.not_started">未开始</strong></article>
               <article><span data-i18n="stream.agent_mode">Agent 模式</span><strong>—</strong></article>
               <article><span data-i18n="stream.model">模型</span><strong>—</strong></article>
@@ -267,10 +171,12 @@
             <div id="stream-agent-notice" class="inline-note" data-i18n="stream.summary_empty">
               启动流式排查后，这里将显示 Agent 模式、模型、耗时和结果摘要。
             </div>
-            <div id="stream-identifiers" class="stream-identifiers">
+            <div class="dx-more"><details id="dx-stat-details"><summary><span class="zh">调用统计与请求标识</span><span class="en">Statistics and request IDs</span></summary>
+              <div id="dx-extra-stats" class="metric-grid"></div><div id="stream-identifiers" class="stream-identifiers">
               <span>request_id: <code>—</code></span>
               <span>trace_id: <code>—</code></span>
-            </div>
+            </div></details>
+            <button id="dx-stream-evidence" class="button secondary" hidden><span class="zh">核对证据 →</span><span class="en">Check evidence →</span></button></div>
           </div>
 
           <div class="card">
@@ -328,17 +234,17 @@
               </div>
             </div>
           </details>
-        </section>
-
-        <section id="tab-evidence" class="tab-panel" aria-labelledby="Evidence">
+        </section></details>
+          <details class="run-archive" id="archive-evidence" hidden><summary><span class="zh">末轮证据与工具记录</span><span class="en">Latest evidence and tools</span></summary><section id="tab-evidence" class="pending" aria-labelledby="title-evidence">
           <div class="section-heading">
             <div>
               <p class="eyebrow" data-i18n="evidence.eyebrow">标准化数据源</p>
-              <h2 data-i18n="evidence.title">证据</h2>
+              <h2 id="title-evidence" data-i18n="evidence.title">证据</h2>
               <p data-i18n="evidence.description">按可观测性数据源查看工具执行与证据。</p>
             </div>
           </div>
-          <div id="evidence-summary" class="metric-grid six">
+          <div class="dx-start"><div class="wo-native" data-desk="evidence"></div></div>
+          <p id="dx-evidence-question" class="dx-question-line"></p><div id="evidence-summary" class="metric-grid six">
             <article><span data-i18n="evidence.tool_runs">工具调用</span><strong>0</strong></article>
             <article><span data-i18n="evidence.successful">成功</span><strong>0</strong></article>
             <article><span data-i18n="evidence.failed">失败</span><strong>0</strong></article>
@@ -358,7 +264,7 @@
           <div class="card">
             <div class="card-heading">
               <h3 data-i18n="stream.key_evidence">关键证据</h3>
-              <span class="subtle" data-i18n="stream.key_evidence_hint">每类最多展示 3 条</span>
+              <span class="subtle" data-i18n="stream.key_evidence_hint">每类最多展示 3 条</span><select id="dx-source" aria-label="Evidence source" hidden></select>
             </div>
             <div id="key-evidence-groups" class="key-evidence-grid">
               <div class="empty-state compact"><p data-i18n="stream.no_evidence">暂无证据。</p></div>
@@ -373,13 +279,72 @@
               </div>
             </div>
           </details>
+        </section></details>
+          <div class="card input-card">
+            <details class="chat-options">
+              <summary data-i18n="nav.chat_options">会话与执行设置</summary>
+            <div class="mode-selector" role="group" aria-label="Agent execution mode">
+              <div>
+                <span class="field-label" data-i18n="multi.mode_label">执行模式</span>
+                <small data-i18n="multi.mode_hint">Single-Agent 默认；Multi-Agent 用于展示有边界的角色协作。</small>
+              </div>
+              <div class="mode-buttons">
+                <button class="mode-button active" type="button" data-agent-mode="single" aria-pressed="true" data-i18n="multi.single_mode">Single-Agent</button>
+                <button class="mode-button" type="button" data-agent-mode="multi" aria-pressed="false" data-i18n="multi.multi_mode">Multi-Agent</button>
+              </div>
+            </div>
+            <div class="form-row">
+              <label for="session-id" data-i18n="chat.session_id">Session ID</label>
+              <input id="session-id" type="text" value="" readonly autocomplete="off">
+            </div>
+              <button type="button" id="sync-run" class="button secondary"><span class="zh">仅请求回答（不跟踪步骤）</span><span class="en">Answer only without tracking</span></button>
+            </details>
+            <div class="form-row">
+              <label for="message" data-i18n="chat.question">可靠性问题</label>
+              <textarea id="message" rows="4" data-i18n-placeholder="chat.question_placeholder"></textarea>
+              <div id="live-chat-note" class="inline-note" hidden>RelayIM 真实数据工具已启用，禁用 mock 回退。模型或工具不可用时会明确降级。
+                <p id="chat-window-note">聊天默认查询最近 20 分钟。</p>
+                <button type="button" class="button secondary" id="live-chat-prefill">填写 RelayIM 排障问题</button>
+                <button type="button" class="button secondary" id="live-chat-reset-window">恢复滚动窗口</button>
+              </div>
+            </div>
+            <details class="preset-block" hidden>
+              <summary><span class="zh">示例问题 · 数据源不可用时可能使用模拟证据</span><span class="en">Examples · May use fallback data if sources are offline</span></summary>
+              <div id="preset-queries" class="chip-list">
+                <button type="button" class="query-chip" data-preset="error_rate" data-i18n="preset.error_rate">checkout 错误率升高</button>
+                <button type="button" class="query-chip" data-preset="payment_timeout" data-i18n="preset.payment_timeout">payment 超时导致 checkout 失败</button>
+                <button type="button" class="query-chip" data-preset="slow_trace" data-i18n="preset.slow_trace">分析慢 Trace</button>
+                <button type="button" class="query-chip" data-preset="runbook" data-i18n="preset.runbook">检索 checkout runbook</button>
+                <button type="button" class="query-chip" data-preset="alerts" data-i18n="preset.alerts">检查 checkout 活跃告警</button>
+                <button type="button" class="query-chip" data-preset="topology" data-i18n="preset.topology">查看 checkout 服务拓扑</button>
+              </div>
+            </details>
+            <div class="button-row">
+              <small class="thread-note"><span class="zh">历史保存在本机数据库</span><span class="en">History saved in local database</span></small>
+              <button type="button" id="new-thread" class="button secondary"><span class="zh">新对话</span><span class="en">New chat</span></button>
+              <small class="run-hint"><span class="zh">发送后可逐步查看证据</span><span class="en">Follow steps and evidence here</span></small>
+              <button id="send-chat" class="button primary" type="button">
+                <span class="button-label" data-i18n="chat.send">发送</span>
+              </button>
+              <button hidden id="send-stream" class="button secondary" type="button">
+                <span class="button-label" data-i18n="chat.stream">流式排查</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="wo-native" data-desk="chat"></div>
+          <div class="hub" id="project-guides"></div>
         </section>
 
-        <section id="tab-knowledge" class="tab-panel" aria-labelledby="Knowledge and Memory">
+
+
+
+
+        <section id="tab-knowledge" class="tab-panel" aria-labelledby="title-knowledge">
           <div class="section-heading">
             <div>
               <p class="eyebrow" data-i18n="knowledge.eyebrow">检索上下文</p>
-              <h2 data-i18n="knowledge.title">知识库 / 记忆</h2>
+              <h2 id="title-knowledge" data-i18n="knowledge.title">知识库 / 记忆</h2>
               <p data-i18n="knowledge.description">检索现有知识 API，并查看 Chat 暴露的记忆信号。</p>
             </div>
           </div>
@@ -388,15 +353,15 @@
               <div class="card-heading">
                 <div>
                   <h3 data-i18n="knowledge.search_title">知识检索</h3>
-                  <p><span data-i18n="knowledge.search_api">使用</span> <code>POST /api/v1/knowledge/search</code></p>
                 </div>
               </div>
               <div class="inline-form">
-                <input id="knowledge-query" type="search" value="checkout 支付超时排障 runbook" aria-label="Knowledge query" data-i18n-placeholder="knowledge.query_label">
+                <input id="knowledge-query" autocomplete="off" type="search" value="" aria-label="Knowledge query" data-i18n-placeholder="knowledge.query_label">
                 <button id="search-knowledge" class="button primary" type="button">
                   <span class="button-label" data-i18n="knowledge.search">检索</span>
                 </button>
               </div>
+              <div class="wo-native" data-desk="lookup"></div>
               <div id="knowledge-results" class="stack-list">
                 <div class="empty-state compact"><p data-i18n="knowledge.empty">检索结果将在这里显示。</p></div>
               </div>
@@ -412,16 +377,16 @@
                 <h4 data-i18n="memory.empty_title">请先发起一次对话诊断</h4>
                 <p data-i18n="memory.empty_body">可用时，这里将显示会话记忆和长期记忆状态。</p>
               </div>
-              <div class="inline-note info-note" data-i18n="memory.mysql_explanation">
-                Redis 用于当前会话短期上下文；MySQL 用于保存用户确认过的长期经验、反馈案例和评测案例。普通提问不会每次都命中 MySQL，只有当问题与已保存长期记忆相似时才会作为上下文加载。
-              </div>
+              <details class="explain"><summary><span class="zh">了解数据来源</span><span class="en">About the data</span></summary><div class="inline-note info-note" data-i18n="memory.mysql_explanation">
+                会话存储用于短期上下文；MySQL 用于保存用户确认过的长期经验、反馈案例和评测案例。普通提问不会每次都命中 MySQL，只有当问题与已保存长期记忆相似时才会作为上下文加载。
+              </div></details>
             </div>
           </div>
           <div class="card history-card">
             <div class="card-heading">
               <div>
                 <h3 data-i18n="history.title">会话历史</h3>
-                <p data-i18n="history.description">当前 Session ID 对应的 Redis 最近消息与滚动摘要。</p>
+                <p data-i18n="history.description">当前 Session ID 对应的 最近消息与滚动摘要。</p>
               </div>
               <div class="button-row">
                 <button id="load-history" class="button secondary" type="button">
@@ -441,16 +406,16 @@
               </div>
             </div>
             <p class="history-boundary" data-i18n="history.boundary">
-              清空操作只删除 Redis 会话上下文，已确认的 MySQL 长期记忆会保留。
+              清空操作只删除 当前会话上下文，已确认的 MySQL 长期记忆会保留。
             </p>
           </div>
         </section>
 
-        <section id="tab-eval" class="tab-panel" aria-labelledby="Eval and Feedback">
+        <section id="tab-eval" class="tab-panel" aria-labelledby="title-eval">
           <div class="section-heading">
             <div>
               <p class="eyebrow" data-i18n="eval.eyebrow">反馈闭环</p>
-              <h2 data-i18n="eval.title">评测 / 反馈</h2>
+              <h2 id="title-eval" data-i18n="eval.title">评测 / 反馈</h2>
               <p data-i18n="eval.description">为最近回答提交反馈，或运行已有的规则评测案例。</p>
             </div>
           </div>
@@ -462,6 +427,9 @@
                   <p data-i18n="feedback.description">需要已完成的 Chat 响应和可用的 MySQL。</p>
                 </div>
               </div>
+              <button type="button" id="ask-before-feedback" data-open-tab="chat" class="button secondary">
+                <span class="zh">去提问 →</span><span class="en">Ask a question →</span>
+              </button>
               <div class="rating-control" role="group" aria-label="Feedback rating">
                 <button class="rating-button" type="button" data-rating="up" data-i18n="feedback.helpful">↑ 有帮助</button>
                 <button class="rating-button" type="button" data-rating="down" data-i18n="feedback.needs_work">↓ 需改进</button>
@@ -501,18 +469,62 @@
             <button id="run-eval" class="button secondary" type="button">
                 <span class="button-label" data-i18n="eval.run">运行评测</span>
               </button>
+              <details class="explain"><summary><span class="zh">评测依据</span><span class="en">Evaluation criteria</span></summary>
               <div class="inline-note info-note" data-i18n="eval.usage_note">
                 规则评测会从 MySQL 中读取已保存的反馈案例或 bad cases，并检查回答是否包含结论、证据、建议、局限性和 evidence_id。请先在一次 Chat 后提交反馈，再运行评测。
               </div>
+              </details>
               <div id="eval-result" class="empty-state compact">
                 <p data-i18n="eval.empty">评测摘要将在这里显示；MySQL 必须可用。</p>
               </div>
             </div>
           </div>
+          <div class="wo-native" data-desk="rules"></div>
         </section>
       </main>
 
-      <aside class="insight-panel">
+      <dialog id="citation-reader" class="hub" aria-labelledby="citation-title"></dialog>
+      <dialog id="hub-editor" class="hub" aria-labelledby="editor-heading"></dialog>
+      <dialog id="context-drawer" aria-label="Runtime">
+        <form method="dialog" class="hero-top-row">
+          <h2 class="hero-console-title"><span class="zh">运行详情</span><span class="en">Runtime</span></h2>
+          <button class="button secondary" autofocus><span class="zh">关闭</span><span class="en">Close</span> ×</button></form>
+        <p class="other-scope-note"><span class="zh">此范围暂无可查看的 Agent 运行记录。</span><span class="en">No Agent run in this scope.</span></p>
+        <details class="runtime-status-area">
+            <summary data-i18n="nav.runtime">运行状态与诊断能力</summary>
+            <div id="runtime-status-cluster" class="status-cluster" aria-label="Runtime capabilities">
+              <span id="status-eino" class="status-pill unknown"><i></i><span><b>Eino Graph</b><small data-i18n="status.unknown">状态未知</small></span></span>
+              <span id="status-tools" class="status-pill unknown"><i></i><span><b>Tool Runtime</b><small data-i18n="status.unknown">状态未知</small></span></span>
+              <span id="status-redis" class="status-pill unknown"><i></i><span><b>Session</b><small data-i18n="status.unknown">状态未知</small></span></span>
+              <span id="status-mysql" class="status-pill unknown"><i></i><span><b>MySQL Memory</b><small data-i18n="status.unknown">状态未知</small></span></span>
+              <span id="status-sse" class="status-pill unknown"><i></i><span><b>SSE Streaming</b><small data-i18n="status.not_run">请先执行一次流式排查</small></span></span>
+              <span id="status-llm" class="status-pill unknown"><i></i><span><b data-i18n="status.llm_title">LLM 执行</b><small data-i18n="status.unknown">状态未知</small></span></span>
+            </div>
+            <details class="status-help">
+              <summary data-i18n="status.why_not_active">为什么没亮？</summary>
+              <ul>
+                <li data-i18n="status.help_redis">Session 未知通常表示还没有执行 Chat，或本次没有会话历史。</li>
+                <li data-i18n="status.help_mysql">MySQL Memory 未显示绿色不代表容器未启动，可能只是本次没有长期记忆命中。</li>
+                <li data-i18n="status.help_config">Docker 中 MySQL 运行不等于应用启用了 MySQL 长期记忆。</li>
+                <li data-i18n="status.help_action">请先执行一次 Chat 或流式排查后查看状态。</li>
+              </ul>
+            </details>
+          </details>
+
+
+                <div class="case-foot"><span class="case-source"></span><button type="button" data-open-tab="live" id="source-status"></button></div>
+        <div class="sidebar-context">
+          <p class="eyebrow" data-i18n="context.latest">最近上下文</p>
+          <div class="id-row">
+            <span data-i18n="context.request">请求</span>
+            <button id="sidebar-request-id" class="copy-value" type="button" data-copy="" title="Copy request ID">—</button>
+          </div>
+          <div class="id-row">
+            <span data-i18n="context.trace">Trace</span>
+            <button id="sidebar-trace-id" class="copy-value" type="button" data-copy="" title="Copy trace ID">—</button>
+          </div>
+        </div>
+        <div class="runtime-data">
         <div class="insight-heading">
           <p class="eyebrow" data-i18n="context.runtime">运行上下文</p>
           <h2 data-i18n="context.latest">最近上下文</h2>
@@ -542,11 +554,11 @@
         <div class="observability-card">
           <p class="eyebrow" data-i18n="context.observability">本地可观测性</p>
           <a href="http://localhost:16686" target="_blank" rel="noreferrer"><span>Jaeger</span><b>↗</b></a>
-          <a href="http://localhost:3000" target="_blank" rel="noreferrer"><span>Grafana</span><b>↗</b></a>
+          <a href="http://localhost:3000/?theme=light" target="_blank" rel="noreferrer"><span>Grafana</span><b>↗</b></a>
           <a href="http://localhost:9090" target="_blank" rel="noreferrer"><span>Prometheus</span><b>↗</b></a>
         </div>
-        <div class="trace-guide-card">
-          <p class="eyebrow" data-i18n="trace.guide_title">Trace 查看重点</p>
+        <details class="trace-guide-card">
+          <summary data-i18n="trace.guide_title">Trace 查看重点</summary>
           <ol>
             <li><code>HTTP POST /api/v1/chat</code><span data-i18n="trace.overall_request">整体请求耗时</span></li>
             <li><code>chat.execute</code><span data-i18n="trace.handler_to_app">Handler 到应用层</span></li>
@@ -562,13 +574,28 @@
           <p id="trace-guide-hint" class="inline-note" data-i18n="trace.open_hint">
             打开 Jaeger 后优先查看 agent.llm.call、agent.tool_call 和 tool.runtime.execute。
           </p>
+        </details>
         </div>
-      </aside>
+      </dialog>
     </div>
 
+    <dialog id="history-confirm" aria-labelledby="history-confirm-title" aria-describedby="history-confirm-copy">
+      <form method="dialog">
+        <h2 id="history-confirm-title" data-i18n="history.clear">清空当前会话</h2>
+        <p id="history-confirm-copy"></p>
+        <div class="button-row">
+          <button class="button secondary" value="cancel" data-i18n="common.cancel" autofocus>取消</button>
+          <button class="button danger-outline" value="clear" data-i18n="history.clear">清空当前会话</button>
+        </div>
+      </form>
+    </dialog>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <script src="/web/i18n.js" defer></script>
     <script src="/web/app.js" defer></script>
+    <script src="/web/workbench.js" defer></script>
+    <script src="/web/signals.js" defer></script>
+    <script src="/web/catalog.js" defer></script>
+    <script src="/web/observatory.js" defer></script>
     <script src="/web/operations.js" defer></script>
   </body>
 </html>

@@ -3,6 +3,7 @@ package runtime
 import (
 	"context"
 	"errors"
+	"maps"
 	"time"
 
 	"github.com/jiawei-wang-dev/WatchOps-Lite/internal/evidence"
@@ -252,11 +253,29 @@ func finishSuccess(
 	if result.Evidence == nil {
 		result.Evidence = []evidence.Item{}
 	}
+	// Evidence is also consumed independently of its tool run. Preserve the
+	// observation boundary in both projections without modifying provider maps.
+	mode, _ := result.Metadata["mode"].(string)
+	backend, _ := result.Metadata["backend"].(string)
+	simulated := mode == "mock" || mode == "mock_fallback" || backend == "mock"
+	fallback, _ := result.Metadata["fallback_used"].(bool)
 	for index := range result.Evidence {
 		result.Evidence[index] = evidence.Normalize(
 			result.Evidence[index],
 			config.SourceType,
 		)
+		item := &result.Evidence[index]
+		switch item.Source {
+		case SourceMetrics, SourceLogs, SourceTraces, SourceAlerts, SourceTopology:
+			if simulated || fallbackUsed || fallback {
+				item.Metadata = maps.Clone(item.Metadata)
+				item.Metadata["evidence_origin"] = "fallback"
+				item.Metadata["data_status"] = "fallback"
+				if simulated {
+					item.Metadata["mode"] = "mock"
+				}
+			}
+		}
 		if err := evidence.Validate(result.Evidence[index]); err != nil {
 			return finishFailure(
 				config,

@@ -4,8 +4,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/jiawei-wang-dev/WatchOps-Lite/internal/memory/session"
 	"log/slog"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 
@@ -32,6 +34,7 @@ import (
 )
 
 type App struct {
+	archive             *session.Archive
 	server              *http.Server
 	logger              *slog.Logger
 	redisClient         *redis.Client
@@ -273,7 +276,7 @@ func New(cfg config.Config, logger *slog.Logger) (*App, error) {
 		ReadTimeout:  cfg.Redis.ReadTimeout.Value(),
 		WriteTimeout: cfg.Redis.WriteTimeout.Value(),
 	})
-	sessionStore, err := redisstore.New(
+	redisSessions, err := redisstore.New(
 		redisClient,
 		cfg.Session.RecentWindowSize,
 		cfg.Session.TTL.Value(),
@@ -286,6 +289,12 @@ func New(cfg config.Config, logger *slog.Logger) (*App, error) {
 		return nil, err
 	}
 
+	var archive *session.Archive
+	var sessionStore session.Store = redisSessions
+	// Opt in only for a loopback preview. Never silently replace a configured Redis.
+	if os.Getenv("WATCHOPS_LOCAL_SESSIONS") == "1" && strings.HasPrefix(cfg.Server.Address, "127.0.0.1:") {
+		sessionStore = session.NewLocalStore(cfg.Session.RecentWindowSize, cfg.Session.TTL.Value())
+	}
 	var mysqlClient *mysqlplatform.Client
 	feedbackStore := feedback.Store(feedback.UnavailableStore{})
 	evalStore := eval.Store(eval.UnavailableStore{})
@@ -477,10 +486,21 @@ func New(cfg config.Config, logger *slog.Logger) (*App, error) {
 	if err != nil {
 		return nil, err
 	}
+	if path := os.Getenv("WATCHOPS_ARCHIVE"); path != "" {
+		if _, ok := sessionStore.(*session.LocalStore); !ok {
+			return nil, errors.New("archive requires local sessions")
+		}
+		archive, err = session.OpenArchive(path, cfg.Session.RecentWindowSize)
+		if err != nil {
+			return nil, fmt.Errorf("open conversation archive: %w", err)
+		}
+	}
 	router := httptransport.NewRouter(
 		logger,
 		cfg.Telemetry.ServiceName,
 		httptransport.RouterDependencies{
+			Archive:    archive,
+			Analyst:    workspaceAnalyst(),
 			Operations: operationsService,
 			Chat:       chatService,
 			MultiAgent: multiAgentService,
@@ -492,6 +512,7 @@ func New(cfg config.Config, logger *slog.Logger) (*App, error) {
 	)
 
 	return &App{
+		archive: archive,
 		server: &http.Server{
 			Addr:              cfg.Server.Address,
 			Handler:           router,
@@ -509,6 +530,9 @@ func New(cfg config.Config, logger *slog.Logger) (*App, error) {
 }
 
 func (a *App) Run(ctx context.Context) error {
+	if a.archive != nil {
+		defer a.archive.Close()
+	}
 	defer func() {
 		if err := a.redisClient.Close(); err != nil {
 			a.logger.Warn("failed to close Redis client", "error", err)

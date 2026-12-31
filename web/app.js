@@ -155,47 +155,44 @@ const t = (key, replacements = {}) => window.WatchOpsI18n?.t(key, replacements) 
 const currentLanguage = () => window.WatchOpsI18n?.getLanguage() || "zh";
 
 document.addEventListener("DOMContentLoaded", () => {
+  if(!byId("session-id").value)byId("session-id").value="wo-"+crypto.randomUUID();
   bindNavigation();
+  WatchHistory.refresh();
   bindActions();
   updateRuntimeContext();
   renderStreamDashboard();
   window.addEventListener("watchops:languagechange", rerenderLocalizedState);
-  window.addEventListener("watchops:languagechange", updateWorkspaceBreadcrumb);
-  updateWorkspaceBreadcrumb();
+  selectArea("overview");
 });
 
 function bindNavigation() {
-  document.querySelectorAll(".nav-item").forEach((button) => {
-    button.addEventListener("click", () => activateTab(button.dataset.tab));
+  const drawer = byId("context-drawer");
+  byId("show-context").onclick = () => drawer.showModal();
+  drawer.addEventListener("click", event => {
+    if (event.target === drawer) {
+      const bounds = drawer.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientY > bounds.bottom) drawer.close();
+    }
   });
   document.querySelectorAll("[data-open-tab]").forEach((button) => {
     button.addEventListener("click", () => activateTab(button.dataset.openTab));
   });
 }
 
-function updateWorkspaceBreadcrumb() {
-  const active = document.querySelector(".nav-item.active");
-  byId("workspace-breadcrumb").textContent =
-    (currentLanguage() === "zh" ? "运维工作台" : "Operations") + " / " +
-    (active?.lastElementChild?.textContent.trim() || "");
+function selectArea(name) {
+  window.WatchUI?.navigate(name);
 }
 
 function activateTab(name) {
-  document.querySelector(".app-shell").classList.toggle("overview-mode", ["overview","investigations","monitoring","experiments"].includes(name));
-  document.querySelectorAll(".nav-item").forEach((button) => {
-    const active = button.dataset.tab === name;
-    button.classList.toggle("active", active);
-    if (active) button.setAttribute("aria-current", "page");
-    else button.removeAttribute("aria-current");
-  });
+  document.querySelector(".app-shell").classList.toggle("case-mode", ["relayim","replay"].includes(name));
+  byId("context-drawer").close();
+  selectArea(name);
+  if (name === "stream") byId("stream-question").textContent = byId("message").value.trim() || "—";
+  document.querySelector(".app-shell").classList.toggle("overview-mode", ["overview","replay","live","investigations","monitoring","experiments"].includes(name));
   document.querySelectorAll(".tab-panel").forEach((panel) => {
     panel.classList.toggle("active", panel.id === `tab-${name}`);
   });
-  const active = document.querySelector(".nav-item.active");
-  const tools = document.querySelector(".workspace-tools");
-  tools.open = tools.contains(active);
-  updateWorkspaceBreadcrumb();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  (byId("wo-scroll") || window).scrollTo({ top: 0, behavior: "instant" });
   window.WatchOpsOperations?.onTab(name);
 }
 
@@ -207,16 +204,45 @@ function bindActions() {
     button.addEventListener("click", () => {
       const languagePresets = presets[currentLanguage()] || presets.zh;
       byId("message").value = languagePresets[button.dataset.preset] || button.textContent.trim();
+      state.chatTimeContext=null;
+      state.windowMinutes=20;
+      WatchOpsCatalog.recommend(byId("message").value);
       byId("message").focus();
     });
   });
 
-  byId("send-chat").addEventListener("click", sendChat);
-  byId("send-stream").addEventListener("click", () => {
-    activateTab("stream");
-    sendStreamChat();
+  byId("save-chat-case").onclick = () => WatchOpsCatalog.fromChat(state.latestChatResponse, state.answeredMessage);
+  byId("new-thread").onclick=()=>{
+    if(restoringThread||state.lastRequestStatus==="running")return;
+    WatchSignals.renewAgent();
+    byId("history-warning").hidden=true;
+    WatchHistory.remember(null);
+    clearAgentView();
+    showThread();
+    state.chatTimeContext=null;state.windowMinutes=20;
+    byId("message").value="";
+    byId("message").focus();
+  };
+  byId("sync-run").addEventListener("click",sendChat);
+  for(const id of ["send-chat","send-stream","start-stream"])byId(id).addEventListener("click",sendStreamChat);
+  byId("message").addEventListener("keydown",e=>{
+    if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)&&!e.isComposing&&e.keyCode!==229){
+      e.preventDefault();byId("send-chat").click();
+    }
   });
-  byId("start-stream").addEventListener("click", sendStreamChat);
+
+  for(const id of ["run-all","dx-stream-evidence"])byId(id).onclick=openEvidenceArchive;
+  byId("run-list").onclick=e=>{
+    const row=e.target.closest("button[data-run-step]");
+    if(!row)return;
+    pinnedStep=row.dataset.runStep;
+    const top=row.getBoundingClientRect().top;
+    renderRunDesk();
+    if(matchMedia("(max-width:760px)").matches){
+      const scroller=byId("wo-scroll");
+      scroller.scrollTop+=row.getBoundingClientRect().top-Math.min(top,scroller.getBoundingClientRect().top+70);
+    }
+  };
   byId("search-knowledge").addEventListener("click", searchKnowledge);
   byId("load-history").addEventListener("click", () => loadHistory());
   byId("clear-history").addEventListener("click", clearHistory);
@@ -247,11 +273,13 @@ function setChatMode(mode) {
 }
 
 function rerenderLocalizedState() {
+  showThread();
   const question = byId("message").value.trim();
   const knownDefaultQuestions = Object.values(presets).map((values) => values.error_rate);
   if (knownDefaultQuestions.includes(question)) {
     byId("message").value = presets[currentLanguage()].error_rate;
   }
+  byId("stream-question").textContent = byId("message").value.trim() || "—";
   const knowledgeQuery = byId("knowledge-query").value.trim();
   if (["checkout timeout runbook", "checkout 支付超时排障 runbook"].includes(knowledgeQuery)) {
     byId("knowledge-query").value = currentLanguage() === "zh" ?
@@ -262,7 +290,14 @@ function rerenderLocalizedState() {
     renderToolRuns(state.latestChatResponse.tool_runs);
     renderEvidenceGroups(state.latestChatResponse?.answer?.evidence);
     renderMemoryContext(state.latestChatResponse);
-    setResponseStatus(t("common.completed"), "success");
+  }
+  // Localizing the view must never turn an error into a successful answer.
+  if (state.lastRequestStatus==="error") {
+    setResponseStatus(t("common.failed"),"danger",state.requestError);
+  } else if (state.lastRequestStatus==="running") {
+    setResponseStatus(t(state.streamStatus==="running"?"common.streaming":"common.running"),"info");
+  } else if (state.latestChatResponse) {
+    showAnswerStatus();
   }
   renderMultiAgentSteps(state.latestMultiAgentResponse);
   if (state.latestKnowledgeResults !== null) {
@@ -289,6 +324,7 @@ async function apiFetch(path, options = {}) {
     headers: {
       Accept: "application/json",
       ...(options.body ? { "Content-Type": "application/json" } : {}),
+      ...(path.startsWith("/api/v1/chat")?WatchHistory.headers():{}),
       ...(options.headers || {}),
     },
   });
@@ -309,16 +345,17 @@ async function apiFetch(path, options = {}) {
   return payload;
 }
 
-function buildChatPayload(streamSuffix = "") {
+function buildChatPayload() {
   const sessionID = byId("session-id").value.trim();
   const message = byId("message").value.trim();
   if (!sessionID || !message) {
     throw new Error(t("dynamic.chat_required"));
   }
+  WatchOpsCatalog.recommend(message);
   const now = new Date();
-  const from = new Date(now.getTime() - 20 * 60 * 1000);
+  const from = new Date(now.getTime() - (state.windowMinutes || 20) * 60 * 1000);
   return {
-    session_id: streamSuffix ? `${sessionID}${streamSuffix}` : sessionID,
+    session_id: sessionID,
     message,
     time_context: state.chatTimeContext || {
       from: from.toISOString(),
@@ -339,7 +376,7 @@ window.addEventListener("watchops:live-profile", () => {
   fill();
   byId("preset-queries").closest(".preset-block").hidden = true;
   byId("live-chat-prefill").onclick = fill;
-  byId("live-chat-reset-window").onclick = () => { state.chatTimeContext = null; byId("chat-window-note").textContent = "聊天查询最近 20 分钟。"; };
+  byId("live-chat-reset-window").onclick = () => { state.chatTimeContext = null; state.windowMinutes=20; byId("chat-window-note").textContent = "聊天查询最近 20 分钟。"; };
 });
 window.addEventListener("watchops:chat-window", (event) => {
   state.chatTimeContext = { from: event.detail.from, to: event.detail.to };
@@ -351,14 +388,88 @@ function requestedLanguageCode() {
   return currentLanguage() === "zh" ? "zh-CN" : "en-US";
 }
 
+// Service switches must not present the previous answer as a new result.
+let agentRevision=0;
+function clearAgentView() {
+  agentRevision++;
+  pinnedStep="";
+  byId("tab-chat").classList.remove("submitted");
+  for(const id of ["archive-evidence","archive-stream","full-evidence-details"]){
+    byId(id).open=false;
+  }
+  byId("archive-evidence").hidden=true;
+  Object.assign(state, {
+    latestChatResponse:null, latestRequestId:"", latestTraceId:"", latestSessionId:"",
+    latestHistorySessionId:"", latestHistoryResponse:null, latestFeedback:null, latestSSEEvents:[],
+    latestMultiAgentResponse:null, latestStreamResponse:null, streamStatus:"not_started",
+    streamStartedAt:"", streamEndedAt:"", latestUserMessage:"", answeredMessage:"",
+    lastLatencyMS:null, lastRequestStatus:"unknown", requestError:"", answeredWindow:null
+  });
+  byId("tab-evidence").classList.add("pending");
+  byId("dx-evidence-question").textContent="";
+  byId("dx-source").replaceChildren();
+  byId("dx-source").onchange=null;
+  byId("save-chat-case").hidden=true;
+  byId("response-summary").hidden=true;
+  byId("chat-response").className="empty-state";
+  for(const id of ["chat-response","tool-runs","key-evidence-groups","evidence-groups","history-summary","history-messages","stream-timeline"])
+    byId(id).replaceChildren();
+  byId("diagnosis-notice").hidden=true;
+  byId("memory-context").replaceChildren();
+  byId("ask-before-feedback").hidden=false;
+  byId("feedback-comment").value="";
+  byId("feedback-result").textContent=t("feedback.requires_chat");
+  selectRating("");
+  renderStreamDashboard();
+  updateRuntimeContext();
+}
+function agentNotice() {
+  const owner=WatchSignals.agentService()?.id||"global";
+  return (text,tone)=>{
+    if(owner===WatchSignals.activeAgentKey())renderToast(text,tone,owner);
+  };
+}
+function beginQuestion() {
+  state.committed=false;
+  if (restoringThread || state.lastRequestStatus==="running" || byId("send-chat").disabled || byId("send-stream").disabled) return;
+  let payload;
+  try { payload=buildChatPayload(); }
+  catch (error) { agentNotice()(error.message,"error"); return; }
+  // Reset the active run, retaining each completed turn in its own session.
+  byId("history-warning").hidden=true;
+  byId("new-thread").disabled=true;
+  byId("message").value="";
+  byId("message").readOnly=true;
+  byId("message").placeholder=evidenceText("正在排查…","Investigating…");
+  for(const el of byId("thread").querySelectorAll(".turn-section,.turn-foot>details"))el.open=false;
+  clearAgentView();
+  state.lastRequestStatus="running";
+  WatchHistory.refresh();
+  state.latestUserMessage=payload.message;
+  state.latestQueryWindow=payload.time_context;
+  renderRuntimeStatuses();
+  return payload;
+}
+
+function checkAnswer(response) {
+  const answer=response?.answer;
+  const hasText=value=>typeof value==="string" && value.trim().length>0;
+  const usable=answer && typeof answer==="object" && !Array.isArray(answer) && (
+    hasText(response.metadata?.final_diagnosis?.summary) ||
+    ["conclusion","recommendations","inferences"].some(key=>safeArray(answer[key]).some(v=>hasText(v?.text))) ||
+    safeArray(answer.limitations).some(v=>hasText(v?.message)) ||
+    safeArray(answer.evidence).some(v=>hasText(v?.content))
+  );
+  if (!usable) throw new Error(evidenceText("没有收到可核对的回答，请重试。","No usable answer received. Try again."));
+}
+
 async function sendChat() {
-  const button = byId("send-chat");
+  const payload=beginQuestion();
+  if (!payload) return;
+  const button = byId("sync-run");
+  byId("send-chat").disabled=true;
   try {
-    state.lastRequestStatus = "running";
-    renderRuntimeStatuses();
-    const payload = buildChatPayload();
-    state.latestUserMessage = payload.message;
-    setLoading(button, true, t("common.sending"));
+    button.disabled=true;
     setResponseStatus(t("common.running"), "info");
     const started = performance.now();
     const endpoint = state.chatMode === "multi" ?
@@ -368,28 +479,35 @@ async function sendChat() {
       body: JSON.stringify(payload),
     });
     state.lastLatencyMS = performance.now() - started;
-    state.latestMultiAgentResponse = state.chatMode === "multi" ? response : null;
+    checkAnswer(response);state.committed=true;
+    state.latestMultiAgentResponse = response.mode === "multi_agent" ? response : null;
     acceptChatResponse(response);
     renderMultiAgentSteps(state.latestMultiAgentResponse);
-    setResponseStatus(t("common.completed"), "success");
-    renderToast(t("dynamic.chat_completed"), "success");
+    showAnswerStatus();
   } catch (error) {
     state.lastRequestStatus = "error";
+    state.requestError=error.message;
     renderRuntimeStatuses();
-    setResponseStatus(t("common.failed"), "danger");
-    renderToast(error.message, "error");
+    setResponseStatus(t("common.failed"), "danger", error.message);
   } finally {
-    setLoading(button, false, t("chat.send"));
+    button.disabled=false;
+    byId("send-chat").disabled=false;
+    finishTurn();
   }
 }
 
 async function sendStreamChat() {
-  const buttons = [byId("send-stream"), byId("start-stream")];
+  const payload=beginQuestion();
+  if (!payload) return;
+  const buttons = [byId("send-stream"), byId("start-stream"),byId("send-chat")];
+  state.runMode=state.chatMode;
+  byId("sync-run").disabled=true;
+  byId("tab-chat").querySelector(".chat-options").open=false;
   try {
-    const payload = buildChatPayload("-stream");
-    state.latestUserMessage = payload.message;
     buttons.forEach((button) => setLoading(button, true, t("common.streaming")));
+    byId("tab-chat").classList.add("submitted");
     resetStreamView();
+    if(byId("run-desk").offsetWidth)byId("run-desk").scrollIntoView({block:"start"});
     setResponseStatus(t("common.streaming"), "info");
     const started = performance.now();
     const endpoint = state.chatMode === "multi" ?
@@ -397,7 +515,7 @@ async function sendStreamChat() {
     const response = await fetch(endpoint, {
       method: "POST",
       headers: {
-        Accept: "text/event-stream",
+        ...WatchHistory.headers(), Accept: "text/event-stream",
         "Content-Type": "application/json",
       },
       body: JSON.stringify(payload),
@@ -414,18 +532,26 @@ async function sendStreamChat() {
     }
     const finalAnswerReceived = await consumeSSE(response.body);
     state.lastLatencyMS = performance.now() - started;
-    if (!finalAnswerReceived) {
+    const finalEvents=state.latestSSEEvents.filter(event=>event.type==="final_answer");
+    const failed=state.latestSSEEvents.some(event=>["workflow_failed","multi_agent_failed"].includes(event.type));
+    state.committed=(failed||finalAnswerReceived)&&!state.latestSSEEvents.some(e=>e.type==="archive_failed");
+    if (!finalAnswerReceived || finalEvents.length!==1 || failed) {
       throw new Error(t("dynamic.stream_no_answer"));
     }
-    setResponseStatus(t("common.completed"), "success");
+    const result=finalEvents[0].data;
+    checkAnswer(result);
+    state.latestStreamResponse=result;
+    state.latestMultiAgentResponse=result.mode==="multi_agent"?result:null;
+    acceptChatResponse(result);
+    showAnswerStatus();
     if (state.streamStatus !== "failed") state.streamStatus = "completed";
     if (!state.streamEndedAt) state.streamEndedAt = new Date().toISOString();
     renderStreamDashboard();
     updateRuntimeContext();
-    renderToast(t("dynamic.stream_completed"), "success");
   } catch (error) {
     state.lastRequestStatus = "error";
-    setResponseStatus(t("common.failed"), "danger");
+    state.requestError=error.message;
+    setResponseStatus(t("common.failed"), "danger", error.message);
     const failedAt = new Date().toISOString();
     const failureEvent = {
       type: "workflow_failed",
@@ -436,13 +562,16 @@ async function sendStreamChat() {
     updateStreamStatusFromEvent(failureEvent);
     renderSSEEvent(failureEvent.type, withEventTimestamp(failureEvent));
     state.streamStatus = "failed";
+    byId("tab-chat").classList.remove("submitted");
     state.streamEndedAt = failedAt;
     renderStreamDashboard();
     renderRuntimeStatuses();
-    renderToast(error.message, "error");
   } finally {
+    byId("sync-run").disabled=false;
+    setLoading(byId("send-chat"),false,t("chat.send"));
     setLoading(byId("send-stream"), false, t("chat.stream"));
     setLoading(byId("start-stream"), false, t("stream.start"));
+    finishTurn();
   }
 }
 
@@ -475,7 +604,7 @@ function processSSEBlock(block) {
     if (line.startsWith("event:")) eventType = line.slice(6).trim();
     if (line.startsWith("data:")) dataLines.push(line.slice(5).trimStart());
   });
-  if (!dataLines.length) return eventType;
+  if (!dataLines.length) return;
   let data = {};
   try {
     data = JSON.parse(dataLines.join("\n"));
@@ -490,12 +619,6 @@ function processSSEBlock(block) {
   state.latestSSEEvents.push(event);
   updateStreamStatusFromEvent(event);
   renderSSEEvent(eventType, withEventTimestamp(event));
-  if (eventType === "final_answer" && data && typeof data === "object") {
-    state.latestStreamResponse = data;
-    state.latestMultiAgentResponse = data?.mode === "multi_agent" ? data : null;
-    acceptChatResponse(data);
-    renderMultiAgentSteps(state.latestMultiAgentResponse);
-  }
   renderStreamDashboard();
   return eventType;
 }
@@ -510,6 +633,8 @@ function resetStreamView() {
   state.lastRequestStatus = "running";
   byId("stream-timeline").innerHTML = "";
   byId("raw-sse-details").open = false;
+  byId("dx-stat-details").open=false;
+  byId("stream-key-steps").replaceChildren();
   renderStreamDashboard();
 }
 
@@ -550,8 +675,10 @@ function eventTimestamp(event) {
 }
 
 function renderStreamDashboard() {
+  byId("tab-stream").classList.toggle("pending", state.streamStatus === "not_started");
   renderStreamSummary();
   renderStreamSteps();
+  renderRunDesk();
   renderStreamToolTimeline();
   renderMultiAgentSteps(state.latestMultiAgentResponse);
   renderKeyEvidenceGroups(
@@ -589,8 +716,8 @@ function renderStreamSummary() {
   const traceID = safeText(response.trace_id) ||
     latestStreamDataValue("trace_id");
 
-  byId("stream-summary").innerHTML = metricCards([
-    [t("common.status"), streamStatusLabel(status)],
+  const stats = [
+    [t("common.status"), state.streamStatus==="completed" && state.latestStreamResponse && !failure ? evidenceText("请求已返回","Response received") : streamStatusLabel(status)],
     [
       t("stream.agent_mode"),
       agentMode === "multi_agent" ?
@@ -620,11 +747,20 @@ function renderStreamSummary() {
       agentMode === "multi_agent" ? t("stream.role_fallback") : t("stream.execution_fallback"),
       fallbackUsed ? t("common.yes") : t("common.no"),
     ],
-  ]);
+  ];
+  const primary = [1,3,5,12];
+  byId("stream-summary").innerHTML = metricCards(primary.map(i=>stats[i]));
+  byId("dx-extra-stats").innerHTML = metricCards(stats.filter((_,i)=>!primary.includes(i)));
+  byId("dx-stream-source").textContent=state.latestUserMessage||"";
+  byId("dx-stream-evidence").hidden=!state.latestStreamResponse;
+
 
   const statusBadge = byId("stream-summary-status");
-  statusBadge.textContent = streamStatusLabel(status);
-  statusBadge.className = `badge ${statusTone(status)}`;
+  const received=state.streamStatus==="completed" && state.latestStreamResponse && !failure;
+  const review=received?answerStatus(response):null;
+  const badge=review?.text || streamStatusLabel(status);
+  if(statusBadge.textContent!==badge)statusBadge.textContent=badge;
+  statusBadge.className=`badge ${review?.tone || statusTone(status)}`;
 
   const notice = byId("stream-agent-notice");
   let noticeKey = "stream.summary_empty";
@@ -648,7 +784,7 @@ function renderStreamSummary() {
     noticeKey = "stream.llm_completed_notice";
     noticeTone = "success-note";
   }
-  notice.textContent = t(noticeKey);
+  notice.textContent = status==="failed" && state.requestError ? state.requestError : t(noticeKey);
   notice.className = `inline-note ${noticeTone}`.trim();
 
   byId("stream-identifiers").innerHTML = `
@@ -658,38 +794,34 @@ function renderStreamSummary() {
 
 function renderStreamSteps() {
   const container = byId("stream-key-steps");
-  const definitions = state.chatMode === "multi" ?
+  const definitions = (state.runMode||state.chatMode) === "multi" ?
     multiAgentStepDefinitions : streamStepDefinitions;
-  container.innerHTML = definitions.map((definition, index) => {
-    const aggregate = aggregateStreamStep(definition);
-    return `
-      <article class="step-card ${escapeHtml(aggregate.status)}">
-        <div class="step-index">${index + 1}</div>
-        <div class="step-content">
-          <div class="step-heading">
-            <h4>${escapeHtml(t(definition.label))}</h4>
-            <span class="badge ${statusTone(aggregate.status)}">${escapeHtml(streamStatusLabel(aggregate.status))}</span>
-          </div>
-          <p>${escapeHtml(t(definition.description))}</p>
-          <div class="step-meta">
-            <span>${escapeHtml(t("stream.start_time"))}: ${escapeHtml(formatTimestampOrDash(aggregate.startedAt))}</span>
-            <span>${escapeHtml(t("stream.end_time"))}: ${escapeHtml(formatTimestampOrDash(aggregate.endedAt))}</span>
-            <span>${escapeHtml(t("stream.duration"))}: ${aggregate.durationMS === null ? "—" : escapeHtml(formatLatency(aggregate.durationMS))}</span>
-          </div>
-        </div>
-      </article>`;
+  const expanded=new Set([...container.querySelectorAll('details[open]')].map(node=>node.dataset.stage));
+  container.innerHTML = definitions.map((definition,index)=>{
+    const agg=aggregateStreamStep(definition);
+    const clock=agg.durationMS==null?"—":formatLatency(agg.durationMS);
+    return `<details class="dx-stage ${escapeHtml(agg.status)}" data-stage="${definition.id}" ${expanded.has(definition.id)?"open":""}>
+      <summary><span>${String(index+1).padStart(2,"0")}</span><strong>${escapeHtml(t(definition.label))}</strong>
+       <time>${escapeHtml(clock)}</time><span class="badge ${statusTone(agg.status)}">${escapeHtml(streamStatusLabel(agg.status))}</span></summary>
+      <div>${escapeHtml(t(definition.description))}
+       <div class="step-meta">${escapeHtml(formatTimestampOrDash(agg.startedAt))} → ${escapeHtml(formatTimestampOrDash(agg.endedAt))}</div>
+      </div></details>`;
   }).join("");
 }
 
-function aggregateStreamStep(definition) {
-  const reconciled = reconciledStepFromFinalResponse(definition);
-  const matches = state.latestSSEEvents.filter((event) => {
+function stepEvents(definition) {
+  return state.latestSSEEvents.filter((event) => {
+
     const node = safeText(event?.data?.node || event?.data?.node_name);
     const role = eventRole(event?.data);
     return safeArray(definition.nodes).includes(node) ||
       (definition.role && definition.role === role) ||
       safeArray(definition.events).includes(event.type);
   });
+}
+function aggregateStreamStep(definition) {
+  const reconciled=reconciledStepFromFinalResponse(definition);
+  const matches=stepEvents(definition);
   if (!matches.length) {
     if (reconciled) return reconciled;
     return {
@@ -971,7 +1103,7 @@ function renderKeyEvidenceGroups(evidence, containerID) {
         </div>
         ${values.map((item) => `
           <div class="key-evidence-item">
-            <code>${escapeHtml(item?.id || t("dynamic.no_evidence_id"))}</code>
+            ${item?.id?renderEvidenceTags([item.id]):escapeHtml(t("dynamic.no_evidence_id"))}
             <p>${escapeHtml(truncateText(item?.content || t("dynamic.evidence_unavailable"), 220))}</p>
             <div class="evidence-meta">
               <span>source_type: ${escapeHtml(item?.source_type || source)}</span>
@@ -1409,12 +1541,20 @@ function roleAnalysisLabel(role, details) {
   return t(multiAgentModeLabels[role]);
 }
 
-function acceptChatResponse(response) {
+function acceptChatResponse(response,restored=false) {
+  byId("archive-evidence").hidden=false;
+  byId("tab-evidence").classList.remove("pending");
+  byId("ask-before-feedback").hidden = true;
+  byId("save-chat-case").hidden = false;
+  state.answeredMessage = state.latestUserMessage;
+  state.answeredWindow = state.latestQueryWindow;
   state.latestChatResponse = response || {};
   state.latestRequestId = safeText(response?.request_id);
   state.latestTraceId = safeText(response?.trace_id);
   state.latestSessionId = safeText(response?.session_id);
   state.latestFeedback = null;
+  byId("feedback-comment").value="";
+  selectRating("");
   state.lastRequestStatus = "success";
   renderChatResponse(response);
   renderToolRuns(response?.tool_runs);
@@ -1422,10 +1562,122 @@ function acceptChatResponse(response) {
   renderMemoryContext(response);
   updateRuntimeContext();
   updateFeedbackAvailability();
-  if (state.latestSessionId) {
+  if (!restored && state.latestSessionId) {
     void loadHistory(state.latestSessionId, { quiet: true });
   }
 }
+
+
+// A citation is useful only when it can be resolved against the current answer.
+const evidenceText=(zh,en)=>currentLanguage()==="zh"?zh:en;
+function describeEvidence(item,response) {
+  const L=evidenceText;
+  const refs=safeArray(response?.metadata?.final_diagnosis?.evidence_refs).filter(r=>r?.id===item.id);
+  const ref=refs.length===1?refs[0]:null;
+  const unique=!!safeText(item.id)&&safeArray(response?.answer?.evidence).filter(e=>e?.id===item.id).length===1;
+  const meta=item.metadata||{},type=item.source_type;
+  const service=WatchSignals.agentService();
+  const expected=[service?.id,service?.catalogKey,service?.name].filter(Boolean).map(x=>x.toLowerCase());
+  const observed=safeText(meta.service||item.resource_id).toLowerCase();
+  const project=safeText(meta.project_id||item.project_id);
+  const matches=!service||expected.includes(observed)&&(!project||project===service.project);
+  const stamp=item.time_range,queryWindow=state.answeredWindow;
+  const inWindow=!!(stamp&&queryWindow&&Date.parse(stamp.from)<=Date.parse(stamp.to)&&
+    Date.parse(stamp.from)<=Date.parse(queryWindow.to)&&Date.parse(stamp.to)>=Date.parse(queryWindow.from));
+  const reference=["knowledge","memory","long_term_memory","topology"].includes(type);
+  const demo=meta.mode==="mock"||/^mock-|^demo-/.test(item.source_name||"");
+  const fallback=demo||meta.data_status==="fallback"||ref?.data_status==="fallback"||ref?.evidence_origin==="fallback";
+  const measured=inWindow&&["metrics","logs","traces","alerts"].includes(type)&&ref?.can_confirm_current_fact===true&&
+    ref.evidence_origin==="live"&&ref.data_status==="available"&&!fallback;
+  const invalid=!unique||refs.length>1||ref?.type&&ref.type!==type||!safeText(item.content).trim();
+  const kind=invalid?"unknown":reference?"guide":!matches||(stamp&&!inWindow)?"other":
+    fallback?"sample":measured?"current":"unknown";
+  const label={
+    guide:L("参考","Reference"),other:L("范围待核对","Check scope"),
+    current:L("现场","Observed"),sample:demo?L("模拟","Simulated"):L("降级","Fallback"),unknown:L("来源待核对","Unverified")
+  }[kind];
+  return {item,kind,label,source:sourceLabel(type)};
+}
+function evidenceReview(response){
+  const L=evidenceText;
+  const sources=safeArray(response.answer?.evidence).filter(Boolean).map(x=>describeEvidence(x,response));
+  const live=sources.filter(x=>x.kind==="current");
+  const service=WatchSignals.agentService()?.name||"";
+  const subject=service?service+" ":"";
+  const question=state.answeredMessage||"";
+  const timeout=/timeout|timed out|超时/i.test(question);
+  const errors=/error rate|错误率|失败率/i.test(question);
+  const latency=/latency|p95|耗时|延迟|时延|变慢/i.test(question);
+  let title="",gap="";
+  if(!live.length) {
+    if(timeout){
+      title=L(`无法确认 ${subject}请求是否超时`,`Cannot verify ${subject}request timeouts`);
+      gap=L("缺少现场超时次数和请求总数。请核对同一时段的超时日志。","Missing observed timeout count, request total and timeout logs for this window.");
+    }else if(errors){
+      title=L(`无法确认 ${subject}错误率是否升高`,`Cannot verify a rise in ${subject}errors`);
+      gap=L("缺少该时段和基线时段的实际失败数与请求总数。","Missing observed failed and total requests for this window and a baseline.");
+    }else if(latency){
+      title=L(`无法确认 ${subject}时延变化`,`Cannot verify ${subject}latency changes`);
+      gap=L("缺少同一服务的现场时延分布和基线。","Observed latency distribution and a baseline for this service are missing.");
+    }else if(/告警|报警|alerts?/i.test(question)){
+      title=L(`无法确认 ${subject}是否触发告警`,`Cannot verify ${subject}alerts`);
+      gap=L("缺少该服务的现场告警记录。请核对所选时段的告警名称和触发时间。","Check observed alert names and trigger times for this service in the selected window.");
+    }else {
+      title=L("本次没有可确认现状的观测","No verified current observation");
+      gap=L("请核对该服务在问题时段的实际指标和日志。","Check this service’s metrics and logs for the affected window.");
+    }
+  } else {
+    title=L(`${subject}有 ${live.length} 条现场观测`,`${subject}observations · ${live.length}`);
+    gap=truncateText(safeText(live[0].item.content),140);
+  }
+  return {title,gap,sources:sources.filter(x=>!["other","unknown"].includes(x.kind))};
+}
+function evidenceReviewNote(response){
+  const {title,gap,sources}=evidenceReview(response);
+  const refs=sources.map(x=>x.label+" · "+x.source);
+  return [title,gap,refs.join(" / ")].filter(Boolean).join("\n");
+}
+function evidenceBrief(response){
+  const {title,gap,sources}=evidenceReview(response);
+  const first=sources.filter(x=>x.item.id).sort((a,b)=>Number(b.kind==="current")-Number(a.kind==="current"));
+  const links=first.slice(0,5).map(x=>{
+    const range=x.item.time_range, start=safeText(range?.from),end=safeText(range?.to);
+    const clock=v=>new Date(v).toISOString().slice(11,16);
+    const span=start&&end&&Number.isFinite(Date.parse(start))&&Number.isFinite(Date.parse(end))?clock(start)+' – '+clock(end)+' UTC':'';
+    const origin=[x.item.source_name,span].filter(Boolean).join(' · ');
+    return `<button type="button" data-evidence-id="${escapeHtml(x.item.id)}" class="evidence-ref-button" aria-haspopup="dialog" data-kind="${x.kind}"><span>${escapeHtml(x.label)} · ${escapeHtml(x.source)}</span><small>${escapeHtml(origin)}</small><i>${evidenceText("原文","Read")}</i> ↗</button>`;
+  }).join("");
+  return `<section class="result-lead agent-brief"><h3>${escapeHtml(title)}</h3><p>${escapeHtml(gap)}</p>
+    ${links?`<div class="agent-refs">${links}</div>`:""}</section>`;
+}
+function inspectCitation(button){
+  const stream=button.closest("#tab-stream");
+  const turn=button.closest(".turn");
+  const response=turn?turn._record.response:stream?state.latestStreamResponse:state.latestChatResponse;
+  const matches=safeArray(response?.answer?.evidence).filter(e=>e.id===button.dataset.evidenceId);
+  const L=evidenceText;
+  const refs=safeArray(response?.metadata?.final_diagnosis?.evidence_refs).filter(r=>r?.id===button.dataset.evidenceId);
+  if(matches.length!==1||refs.length>1){renderToast(L("未找到唯一匹配的证据，请核对原回答。","Citation ambiguous or missing. Check the original answer."),"error");return}
+  const item=matches[0],info=turn?turn._record.items.find(v=>v.item.id===item.id):describeEvidence(item,response);
+  const dialog=byId("citation-reader");
+  const stamp=item.time_range;
+  const rows=[
+    [L("来源","Source"),item.source_name],
+    [L("对象","Resource"),item.resource_id],
+    [L("起点","From"),stamp?.from],[L("终点","To"),stamp?.to],[L("编号","ID"),item.id]
+  ].filter(([,value])=>value);
+  dialog.innerHTML=`<form method="dialog"><header><h2 id="citation-title">${escapeHtml(info.label)} · ${escapeHtml(info.source)}</h2><button autofocus class="button secondary">${L("关闭","Close")} ×</button></header></form>
+   <p>${L("本次响应原文","Original response excerpt")}</p><pre>${escapeHtml(item.content||t("dynamic.evidence_unavailable"))}</pre>
+   <dl>${rows.map(([key,value])=>`<dt>${key}</dt><dd>${escapeHtml(String(value))}</dd>`).join("")}</dl>
+   ${item.metadata?`<details><summary>${escapeHtml(t("dynamic.evidence_metadata"))}</summary><pre>${escapeHtml(safeJson(item.metadata))}</pre></details>`:""}`;
+  dialog.showModal();
+}
+document.addEventListener("click",event=>{
+  const ref=event.target.closest("button[data-evidence-id]");
+  if(ref)inspectCitation(ref);
+});
+window.addEventListener("hashchange",()=>{const dialog=byId("citation-reader");if(dialog.open)dialog.close()});
+
 
 function renderChatResponse(response) {
   const answer = response?.answer || {};
@@ -1453,7 +1705,9 @@ function renderChatResponse(response) {
     resultDisclosure(t("dynamic.view_metadata"), `<pre>${escapeHtml(safeJson(response?.metadata || {}))}</pre>`),
   ];
   byId("chat-response").className = "diagnosis-result";
-  byId("chat-response").innerHTML = sections.join("");
+  const lead=evidenceBrief(response);
+  const original=resultDisclosure(evidenceText("查看 Agent 原回答","Original Agent response"),sections.join(""));
+  byId("chat-response").innerHTML = lead + original;
 }
 
 function resultDisclosure(title, body, count, warning = false) {
@@ -1621,7 +1875,7 @@ function metricCard(label, value) {
 function renderEvidenceTags(ids) {
   const values = safeArray(ids).map((id) => safeText(id)).filter(Boolean);
   if (!values.length) return "";
-  return `<span class="evidence-tag-list">${values.map((id) => `<button class="source-badge evidence-ref-button" type="button" data-evidence-id="${escapeHtml(id)}">${escapeHtml(id)}</button>`).join("")}</span>`;
+  return `<span class="evidence-tag-list">${values.map((id) => `<button class="source-badge evidence-ref-button" type="button" aria-haspopup="dialog" data-evidence-id="${escapeHtml(id)}">${escapeHtml(id)}</button>`).join("")}</span>`;
 }
 
 function priorityRank(priority) {
@@ -1701,6 +1955,13 @@ function renderToolRuns(toolRuns) {
         }).join("")}</tbody>
       </table>`;
   }
+  const table=byId("tool-runs").querySelector("table");
+  if(table){
+    const labels=Array.from(table.tHead.rows[0].cells,th=>th.textContent);
+    for(const row of table.tBodies[0].rows){
+      for(const cell of row.cells)cell.dataset.label=labels[cell.cellIndex];
+    }
+  }
   renderEvidenceSummary();
 }
 
@@ -1708,6 +1969,11 @@ function renderEvidenceGroups(evidence) {
   const items = safeArray(evidence);
   renderKeyEvidenceGroups(items, "key-evidence-groups");
   const groups = groupBySourceType(items);
+  const filter=byId("dx-source");
+  filter.innerHTML=`<option value="">${evidenceText("全部来源","All sources")}</option>`+Object.keys(groups).map(source=>`<option value="${escapeHtml(source)}">${escapeHtml(sourceLabel(source))} · ${groups[source].length}</option>`).join("");
+  filter.hidden=items.length===0;
+  filter.onchange=()=>renderKeyEvidenceGroups(filter.value ? groups[filter.value] : items,"key-evidence-groups");
+  byId("dx-evidence-question").textContent=state.answeredMessage||state.latestUserMessage||"";
   const container = byId("evidence-groups");
   if (!items.length) {
     container.innerHTML = `<div class="card empty-state"><h4>${escapeHtml(t("evidence.empty_title"))}</h4><p>${escapeHtml(t("dynamic.agent_no_evidence"))}</p></div>`;
@@ -1759,8 +2025,11 @@ function groupBySourceType(items) {
   }, {});
 }
 
+let knowledgeRequest=0;
 async function searchKnowledge() {
   const button = byId("search-knowledge");
+  const revision=++knowledgeRequest;
+  const applicable=()=>revision===knowledgeRequest && !location.hash.includes("?") && document.body.dataset.route==="knowledge" && byId("knowledge-query").value.trim()===query;
   const query = byId("knowledge-query").value.trim();
   if (!query) {
     renderToast(t("dynamic.enter_knowledge"), "error");
@@ -1772,11 +2041,13 @@ async function searchKnowledge() {
       method: "POST",
       body: JSON.stringify({ query, limit: 5, filters: {} }),
     });
+    if(!applicable())return;
     renderKnowledgeResults(response?.results);
     renderToast(t("dynamic.knowledge_completed"), "success");
   } catch (error) {
-    byId("knowledge-results").innerHTML = polishedEmpty(error.message);
-    renderToast(error.message, "error");
+    if(!applicable())return;
+    byId("knowledge-results").innerHTML=`<div class="inline-note" role="status">${evidenceText("知识 API 未返回结果，可继续查看本地资料。","Knowledge API unavailable. Local results are still available.")}
+    <details><summary>${evidenceText("错误详情","Error details")}</summary>${escapeHtml(error.message)}</details></div>`;
   } finally {
     setLoading(button, false, t("knowledge.search"));
   }
@@ -1957,6 +2228,7 @@ function renderMemoryContext(response) {
 }
 
 async function loadHistory(sessionID = "", options = {}) {
+  const revision=agentRevision;
   const button = byId("load-history");
   const selectedSessionID = safeText(sessionID) || byId("session-id").value.trim();
   if (!selectedSessionID) {
@@ -1968,14 +2240,32 @@ async function loadHistory(sessionID = "", options = {}) {
     const response = await apiFetch(
       `/api/v1/chat/history?session_id=${encodeURIComponent(selectedSessionID)}&limit=20`,
     );
+    if(revision!==agentRevision)return;
     renderHistory(response);
+    if(options.restored&&!response?.messages?.length&&!response?.summary?.content){
+      WatchHistory.expired();
+    }
     if (!options.quiet) renderToast(t("dynamic.history_loaded"), "success");
   } catch (error) {
+    if(revision!==agentRevision)return;
     renderHistoryError(error.message);
     if (!options.quiet) renderToast(error.message, "error");
   } finally {
     if (!options.quiet) setLoading(button, false, t("history.load"));
   }
+}
+
+function confirmHistoryClear(session) {
+  const message = t("dynamic.clear_confirm", { session });
+  const dialog = byId("history-confirm");
+  if (!dialog.showModal) return window.confirm(message);
+  if (dialog.open) return false;
+  byId("history-confirm-copy").textContent = message;
+  dialog.returnValue = "";
+  return new Promise((resolve) => {
+    dialog.addEventListener("close", () => resolve(dialog.returnValue === "clear"), { once: true });
+    dialog.showModal();
+  });
 }
 
 async function clearHistory() {
@@ -1985,15 +2275,13 @@ async function clearHistory() {
     renderToast(t("dynamic.session_clear_required"), "error");
     return;
   }
-  if (!window.confirm(t("dynamic.clear_confirm", { session: sessionID }))) {
+  if(state.lastRequestStatus==="running")return;
+  if (!(await confirmHistoryClear(sessionID))) {
     return;
   }
   try {
     setLoading(button, true, t("common.clearing"));
-    await apiFetch(
-      `/api/v1/chat/history?session_id=${encodeURIComponent(sessionID)}`,
-      { method: "DELETE" },
-    );
+    await WatchHistory.erase(sessionID);
     renderHistory({
       session_id: sessionID,
       summary: {},
@@ -2001,6 +2289,9 @@ async function clearHistory() {
       count: 0,
       limit: 20,
     });
+    if(sessionID===byId("session-id").value){
+      WatchSignals.renewAgent();clearAgentView();showThread();WatchHistory.remember(null);
+    }
     renderToast(t("dynamic.history_cleared"), "success");
   } catch (error) {
     renderHistoryError(error.message);
@@ -2241,6 +2532,7 @@ function selectRating(rating) {
   document.querySelectorAll(".rating-button").forEach((button) => {
     button.classList.toggle("active", button.dataset.rating === rating);
   });
+  if(rating&&!state.latestFeedback)byId("feedback-result").textContent="";
   updateFeedbackAvailability();
 }
 
@@ -2259,6 +2551,7 @@ async function submitFeedback() {
   if (!state.latestChatResponse || !state.selectedRating) return;
   const button = byId("submit-feedback");
   const response = state.latestChatResponse;
+  const rating=state.selectedRating;
   const evidenceIDs = safeArray(response?.answer?.evidence)
     .map((item) => safeText(item?.id))
     .filter(Boolean);
@@ -2269,7 +2562,7 @@ async function submitFeedback() {
       body: JSON.stringify({
         request_id: state.latestRequestId,
         session_id: state.latestSessionId,
-        rating: state.selectedRating,
+        rating,
         reason_tags: [],
         comment: byId("feedback-comment").value.trim(),
         corrected_answer: "",
@@ -2279,20 +2572,22 @@ async function submitFeedback() {
         metadata: { source: "local_demo_console" },
       }),
     });
+    if(response!==state.latestChatResponse)return;
     state.latestFeedback = {
       id: result.feedback_id || "",
-      rating: state.selectedRating,
+      rating,
     };
     byId("feedback-result").textContent = t("dynamic.feedback_created", {
       id: result.feedback_id || "",
     }) + " " + t("feedback.create_eval_hint");
     updateCreateEvalFromFeedbackButton();
-    renderToast(t("dynamic.feedback_submitted"), "success");
+    if(byId("feedback-comment").getClientRects().length)renderToast(t("dynamic.feedback_submitted"), "success");
   } catch (error) {
+    if(response!==state.latestChatResponse)return;
     byId("feedback-result").textContent = t("dynamic.feedback_unavailable", {
       message: error.message,
     });
-    renderToast(error.message, "error");
+    if(byId("feedback-comment").getClientRects().length)renderToast(error.message, "error");
   } finally {
     setLoading(button, false, t("feedback.submit"));
     updateFeedbackAvailability();
@@ -2314,6 +2609,7 @@ function updateCreateEvalFromFeedbackButton() {
 
 async function createEvalCaseFromFeedback() {
   if (!state.latestFeedback?.id || !state.latestChatResponse) return;
+  const feedback=state.latestFeedback;
   const button = byId("create-eval-from-feedback");
   const rating = state.latestFeedback.rating;
   const caseType = rating === "up" ? "good_case" : "bad_case";
@@ -2324,7 +2620,7 @@ async function createEvalCaseFromFeedback() {
       body: JSON.stringify({
         feedback_id: state.latestFeedback.id,
         case_type: caseType,
-        input_message: state.latestUserMessage || byId("message").value.trim(),
+        input_message: state.answeredMessage,
         expected_behavior: "The answer should include conclusions, evidence, recommendations, limitations, and evidence_id references.",
         gold_answer: "",
         forbidden_patterns: [
@@ -2342,16 +2638,18 @@ async function createEvalCaseFromFeedback() {
         },
       }),
     });
+    if(feedback!==state.latestFeedback)return;
     byId("feedback-result").textContent = t("feedback.eval_case_created", {
       id: result.case_id || "",
     });
     byId("eval-case-type").value = caseType;
-    renderToast(t("feedback.eval_case_created", { id: result.case_id || "" }), "success");
+    if(button.getClientRects().length)renderToast(t("feedback.eval_case_created", { id: result.case_id || "" }), "success");
   } catch (error) {
+    if(feedback!==state.latestFeedback)return;
     byId("feedback-result").textContent = t("dynamic.eval_unavailable", {
       message: error.message,
     });
-    renderToast(error.message, "error");
+    if(button.getClientRects().length)renderToast(error.message, "error");
   } finally {
     const labelKey = rating === "up" ?
       "feedback.create_good_eval" : "feedback.create_bad_eval";
@@ -2404,10 +2702,8 @@ async function runEval() {
     const message = String(error.message || "");
     const hint = message.includes("503") ?
       t("eval.mysql_unavailable") : t("dynamic.eval_unavailable", { message });
-    byId("eval-result").innerHTML = polishedEmpty(t("dynamic.eval_unavailable", {
-      message: error.message,
-    })) + `<div class="inline-note danger-note">${escapeHtml(hint)}</div>`;
-    renderToast(error.message, "error");
+    byId("eval-result").innerHTML = `<div class="inline-note warning-note" role="status">${escapeHtml(hint)}
+      <p>${evidenceText("请核对评测服务与存储配置。也可以从下方的离线案例演练开始。","Check the evaluation service and storage, or explore the offline cases below.")}</p></div>`;
   } finally {
     setLoading(button, false, t("eval.run"));
   }
@@ -2448,7 +2744,7 @@ function updateRuntimeContext() {
   const recentCount = safeNumber(metadata.recent_message_count);
   const longTermCount = longTermMemoryLoadedCount(metadata);
   byId("memory-pills").innerHTML = [
-    memoryPill("Redis", metadata.session_memory_available, recentCount),
+    memoryPill(evidenceText("会话","Session"), metadata.session_memory_available, recentCount),
     memoryPill(
       "MySQL",
       metadata.long_term_memory_available,
@@ -2712,14 +3008,39 @@ function setLoading(button, loading, label) {
   if (text) text.textContent = label;
 }
 
-function setResponseStatus(text, tone) {
+// A completed request is not a resolved incident. Judge only attributable observations.
+function answerStatus(response) {
+  const diagnosis=response?.metadata?.final_diagnosis;
+  const meta=diagnosis?.metadata;
+  const reportedGap=meta?.diagnosis_status==="insufficient_evidence" ||
+    ["empty","insufficient","partial"].includes(meta?.evidence_completeness||response?.metadata?.evidence_completeness);
+  const observed=evidenceReview(response).sources.some(item=>item.kind==="current");
+  return reportedGap || !observed
+    ? {text:evidenceText("证据不足","Insufficient evidence"),tone:"warning"}
+    : {text:evidenceText("仍需核对","Needs review"),tone:"neutral"};
+}
+function showAnswerStatus() {
+  const {text,tone}=answerStatus(state.latestChatResponse);
+  setResponseStatus(text,tone);
+}
+function setResponseStatus(text, tone, error = "") {
+  const notice = byId("diagnosis-notice");
+  notice.hidden = tone !== "info" && tone !== "danger";
   const status = byId("response-status");
+  const active=notice.hidden?status:notice;
+  const silent=notice.hidden?notice:status;
+  silent.removeAttribute("role");
+  active.setAttribute("role","status");
+  notice.textContent = notice.hidden ? "" : error ? text + " · " + error : text;
+  notice.classList.toggle("failed", tone === "danger");
   status.textContent = text;
   status.className = `badge ${tone}`;
 }
 
-function renderToast(message, tone = "") {
+function renderToast(message, tone = "", agent = "") {
   const toast = byId("toast");
+  toast.hidden=false;
+  toast.dataset.agent=agent;
   toast.textContent = message;
   toast.className = `toast visible ${tone}`;
   clearTimeout(renderToast.timer);
@@ -2819,3 +3140,450 @@ function truncateText(value, limit) {
 function setText(id, value) {
   byId(id).textContent = value;
 }
+
+// The timeline uses stable buttons while SSE events arrive, so keyboard focus survives updates.
+let pinnedStep="";
+function openEvidenceArchive(){
+ const box=byId("archive-evidence");
+ if(box.hidden)return;
+ box.open=true;
+ box.querySelector("summary").focus({preventScroll:true});
+ box.scrollIntoView({block:"start"});
+}
+function renderRunDesk(){
+ const desk=byId("run-desk"),list=byId("run-list"),panel=byId("run-inspector");
+ const hidden=state.streamStatus==="not_started";
+ desk.hidden=byId("archive-stream").hidden=hidden;
+ if(hidden){
+   list.after(panel);list.replaceChildren();panel.replaceChildren();panel._lastHtml="";byId("run-question").textContent="";
+   return;
+ }
+ const L=evidenceText,h=v=>escapeHtml(String(v??""));
+ const result=state.latestStreamResponse,all=safeArray(result?.answer?.evidence);
+ const multi=state.runMode==="multi";
+ const defs=multi?multiAgentStepDefinitions:streamStepDefinitions;
+ const calls=result?safeArray(result.tool_runs).map(run=>({
+   tool:run.tool,service:run.service,completed:true,success:run.success!==false,
+   fallbackUsed:run.fallback_used,dataStatus:run.data_status,latencyMS:run.duration_ms,
+   normalizedArgs:run.normalized_args,errorCode:run.error_code,evidenceIDs:run.evidence_ids
+ })):buildStreamToolCalls();
+ const entries=[];
+ const addCalls=()=>calls.forEach((call,i)=>{
+   const items=evidenceForToolRun(call).filter(item=>all.filter(e=>e.id===item.id).length===1);
+   entries.push({id:"tool-"+i,title:call.tool,call,items,events:[],
+     status:!call.completed?"running":!call.success?"failed":call.fallbackUsed||call.dataStatus==="fallback"?"degraded":"completed",
+     durationMS:call.latencyMS});
+ });
+ for(const def of defs){
+   if(def.id==="tools"&&calls.length){addCalls();continue}
+   if(multi&&def.id==="merge")addCalls();
+   const events=stepEvents(def);
+   const ids=new Set(events.flatMap(e=>safeArray(e.data?.evidence_ids)));
+   const items=def.id==="evidence"&&!multi?all:all.filter(e=>e.id&&ids.has(e.id)&&all.filter(a=>a.id===e.id).length===1);
+   entries.push({id:def.id,title:t(def.label),events,items,description:t(def.description),...aggregateStreamStep(def)});
+ }
+ const failed=state.streamStatus==="failed";
+ const active=entries.find(e=>e.id===pinnedStep)||
+   (result?entries.find(e=>e.call&&e.items.length)||entries.find(e=>e.items.length):null)||
+   (failed&&entries.find(e=>e.status==="failed"))||
+   [...entries].reverse().find(e=>e.status==="running"||e.events.length||e.call)||entries[0];
+ const status=byId("run-status");
+ const message=failed?L("执行失败","Failed"):result?byId("stream-summary-status").textContent:L("执行中","Running");
+ if(status.textContent!==message)status.textContent=message;
+ status.className="badge "+(failed?"danger":result?byId("stream-summary-status").className.replace("badge",""):"info");
+ byId("run-question").textContent=state.latestUserMessage;
+ byId("run-all").hidden=!result;
+ byId("run-all").textContent=L("全部证据","All evidence")+" · "+all.length+" ↓";
+ const ids=entries.map(e=>e.id);
+ for(const child of [...list.children])if(child!==panel&&!ids.includes(child.dataset.runStep))child.remove();
+ entries.forEach((e,i)=>{
+   let btn=list.querySelector('[data-run-step="'+e.id+'"]');
+   if(!btn){
+     btn=document.createElement("button");btn.type="button";btn.dataset.runStep=e.id;
+     btn.setAttribute("aria-controls","run-inspector");
+     list.insertBefore(btn,list.querySelectorAll("button[data-run-step]")[i]||null);
+   }
+   btn.setAttribute("aria-pressed",String(active===e));
+   btn.className="run-step "+e.status;
+   const count=e.items.length;
+   const time=e.durationMS==null?"":formatLatency(e.durationMS);
+   const badge=e.status==="degraded"?L("降级","Fallback"):streamStatusLabel(e.status);
+   btn.innerHTML=`<i>${String(i+1).padStart(2,"0")}</i><b>${h(e.title)}</b><small>${count?h(count)+L(" 条证据"," evidence"):h(time)}</small><span>${h(badge)}</span>`;
+ });
+ const btn=list.querySelector('[aria-pressed=true]');
+ const narrow=matchMedia("(max-width:760px)").matches;
+ if(narrow&&btn.nextElementSibling!==panel)btn.after(panel);
+ else if(!narrow&&panel.parentNode===list)list.after(panel);
+ const call=active.call;
+ const evidence=active.items.map(item=>{
+   const info=describeEvidence(item,result);
+   return `<article><strong>${h(info.label)} · ${h(info.source)}</strong>
+    <p>${h(item.content||t("dynamic.evidence_unavailable"))}</p>
+    ${item.id&&all.filter(a=>a.id===item.id).length===1?`<button type="button" data-evidence-id="${h(item.id)}" aria-haspopup="dialog">${L("查看原文","Original")} ↗</button>`:""}</article>`;
+ }).join("");
+ const records=active.events.map(e=>`<li>${h(e.data?.node||e.data?.node_name||e.type)}<small>${h(formatTimestampOrDash(eventTimestamp(e)))}</small></li>`).join("");
+ const note=call?[call.service,call.errorCode,call.latencyMS==null?"":formatLatency(call.latencyMS)].filter(Boolean).join(" · "):active.description;
+ const hint=active.id==="answer"&&result?evidenceReviewNote(result):result?L("此步骤没有直接关联的证据。","No evidence linked to this step."):failed?state.requestError:L("等待服务返回。","Waiting for the service.");
+ const html=`<h3>${h(active.title)}</h3><p>${h(note)}</p>${evidence||"<p>"+h(hint)+"</p>"}${records?'<ul>'+records+'</ul>':""}
+   ${call?.normalizedArgs?`<details><summary>${L("调用参数","Arguments")}</summary><pre>${h(call.normalizedArgs)}</pre></details>`:""}`;
+ if(panel._lastHtml!==html){panel.innerHTML=html;panel._lastHtml=html}
+}
+matchMedia("(max-width:760px)").addEventListener("change",renderRunDesk);
+
+// Cache live DOM only in this tab. IndexedDB stores structured response data, never HTML.
+const threads=new Map();
+function showThread(){
+ const rows=threads.get(byId("session-id").value)||[];
+ byId("thread").replaceChildren(...rows);
+ byId("tab-chat").classList.toggle("has-turns",!!rows.length);
+ if(rows.length)byId("message").placeholder=evidenceText("继续追问，例如「那它的日志呢？」","Follow up, e.g. ‘What about its logs?’");
+ else byId("message").placeholder=t("chat.question_placeholder");
+}
+function finishTurn(restored=false){
+ const field=byId("message"),session=byId("session-id").value;
+ field.readOnly=false;
+ byId("new-thread").disabled=false;
+ byId("tab-chat").classList.remove("submitted");
+ if(!state.latestChatResponse){
+   if(!restored&&!state.committed){field.value=state.latestUserMessage;WatchHistory.unsaved();return}
+   const rows=threads.get(session)||[];
+   const node=document.createElement("article");
+   node.className="turn turn-failed";
+   const h=escapeHtml,L=evidenceText;
+   node.innerHTML=`<div class="turn-q"><span>${h(state.latestUserMessage)}</span></div>
+   <div class="turn-body"><header><b>WatchOps</b><small>${L("第 "+(rows.length+1)+" 轮","Turn "+(rows.length+1))}</small></header>
+   <p class="turn-warning">${L("请求失败","Request failed")} · ${h(state.requestError)}</p>
+   <details class="turn-section turn-steps"><summary>${L("执行事件","Execution events")} <b>${state.latestSSEEvents.length}</b></summary></details></div>`;
+   const pre=document.createElement("pre");
+   pre.textContent=state.latestSSEEvents.length?safeJson(state.latestSSEEvents):L("没有收到执行事件。","No events received.");
+   node.querySelector("details").append(pre);
+   rows.push(node);threads.set(session,rows);
+   if(restored)return;
+   WatchHistory.save(session,rows.length);
+   field.value=state.latestUserMessage;
+   showThread();
+   if(node.offsetWidth)node.scrollIntoView({block:"start"});
+   return;
+ }
+ const rows=threads.get(session)||[];
+ const response=state.latestChatResponse;
+ const items=safeArray(response.answer?.evidence).filter(Boolean).map(e=>describeEvidence(e,response));
+ const steps=[];
+ if(state.latestStreamResponse){
+   const defs=state.runMode==="multi"?multiAgentStepDefinitions:streamStepDefinitions;
+   for(const d of defs){
+     if(d.id==="tools"&&response.tool_runs?.length)continue;
+     const events=stepEvents(d);
+     const ids=new Set(events.flatMap(e=>safeArray(e.data?.evidence_ids)));
+     steps.push({id:d.id,label:t(d.label),...aggregateStreamStep(d),
+       records:events.map(e=>[e.data?.node||e.data?.node_name||e.type,formatTimestampOrDash(eventTimestamp(e))]),
+       matches:items.filter(v=>(d.id==="evidence"&&!d.role)||ids.has(v.item.id))});
+   }
+ }
+ const calls=safeArray(response.tool_runs).map((c,i)=>{
+   const ids=new Set(safeArray(c.evidence_ids));
+   return {id:"call"+i,label:c.tool,status:c.success===false?"failed":c.fallback_used||c.data_status==="fallback"?"degraded":"completed",
+   durationMS:c.duration_ms,records:[[c.service||c.tool,c.error_code||c.data_status]],args:c.normalized_args,
+   matches:items.filter(v=>v.item.id&&ids.has(v.item.id)&&items.filter(x=>x.item.id===v.item.id).length===1)};
+ });
+ const at=steps.findIndex(s=>s.id===(state.runMode==="multi"?"merge":"evidence"));
+ steps.splice(at<0?steps.length:at,0,...calls);
+ const a=document.createElement("article");a.className="turn";
+ a._record={response,items,steps};
+ const L=evidenceText,h=v=>escapeHtml(String(v??""));
+ let {title,gap}=evidenceReview(response);
+ const services=[...new Set(safeArray(response.tool_runs).map(r=>r.service).filter(Boolean))];
+ const mock=items.filter(x=>x.kind==="sample"&&x.item.metadata?.mode==="mock");
+ const log=mock.find(x=>x.item.source_type==="logs"&&/repeated upstream timeout errors/i.test(x.item.content));
+ const metric=mock.find(x=>x.item.source_type==="metrics");
+ if(log&&services.length===1&&!items.some(x=>x.kind==="current")){
+   const rate=metric?.item.content.match(/error rate of (\d+(?:\.\d+)?%)/i)?.[1];
+   const latency=metric?.item.content.match(/p95 latency at (\d+(?:\.\d+)?(?:ms|s))\b/i)?.[1];
+   title=L(services[0]+" 模拟日志出现多次上游超时",services[0]+" · repeated upstream timeouts in simulated logs");
+   if(rate&&latency)title=L(services[0]+" 模拟错误率 "+rate+"，P95 "+latency+"，日志出现上游超时",services[0]+" · simulated errors "+rate+", P95 "+latency+", upstream timeouts");
+   gap=L("仅为模拟数据。"+gap,"Simulated data only. "+gap);
+ }
+ const clarify=response.metadata?.final_diagnosis?.summary||response.answer?.conclusion?.[0]?.text;
+ if(!items.length&&clarify)title=clarify;
+ if(!items.length&&!clarify&&response.answer?.limitations?.[0]?.message)gap=response.answer.limitations[0].message;
+ const original=byId("chat-response").querySelector(".result-disclosure");
+ const elapsed=state.lastLatencyMS==null?"":formatLatency(state.lastLatencyMS);
+ const count=rows.length+1;
+ const clock=v=>v&&Number.isFinite(Date.parse(v))?new Date(v).toISOString().slice(11,19):"";
+ const range=state.answeredWindow||{};
+ const windowText=clock(range.from)&&clock(range.to)?clock(range.from)+" – "+clock(range.to)+" UTC":"";
+ const unavailable=response.metadata?.session_focus_available===false||response.metadata?.session_focus_persistence_failed;
+ a.innerHTML=`<div class="turn-q"><span>${h(state.answeredMessage)}</span></div>
+ <div class="turn-body">
+ <header><b>WatchOps</b><small>${L("第 "+count+" 轮","Turn "+count)} · ${h(elapsed)}</small><small>${h(windowText)}</small></header>
+ <h3>${h(title)}</h3><p>${h(gap)}</p>
+ ${unavailable?'<p class="turn-warning">'+L("本轮上下文不可用，追问请注明服务。","Session context unavailable. Specify the service.")+'</p>':""}
+ <details class="turn-section turn-steps"><summary>${L("执行过程","Execution")} <b>${steps.length}</b><small>${L("工具调用","Tool calls")} ${calls.length}</small></summary><div class="turn-track"></div><div class="turn-event"></div></details>
+ <details class="turn-section turn-proof" open><summary>${L("诊断证据","Evidence")} <b>${items.length}</b><small>${h([...new Set(items.map(x=>x.label))].join(" · "))}</small></summary><div class="turn-items"></div></details>
+ <div class="turn-foot"></div></div>`;
+ if(state.latestSSEEvents.length){
+   const raw=document.createElement("details");
+   raw.className="turn-raw";
+   raw.innerHTML="<summary>"+L("本轮事件记录","Events for this turn")+"</summary>";
+   const events=state.latestSSEEvents;
+   raw.ontoggle=()=>{
+     if(raw.open&&!raw.querySelector("pre")){
+       const pre=document.createElement("pre");
+       pre.textContent=safeJson(events);
+       raw.append(pre);
+     }
+   };
+   a.querySelector(".turn-steps").append(raw);
+ }
+ const foot=a.querySelector(".turn-foot");
+ if(original)foot.append(original.cloneNode(true));
+ const proof=a.querySelector(".turn-proof"),trace=a.querySelector(".turn-steps");
+ const track=a.querySelector(".turn-track");
+ const draw=(subset,step)=>{
+   const target=a.querySelector(".turn-items");
+   const highlight=value=>String(value||"").split(/(\b\d+(?:\.\d+)?\s*(?:ms\b|s\b|%|秒|毫秒)|\b(?:timeout|failed|errors?|5\d\d)\b|超时|失败|错误)/gi).map((v,i)=>i%2?"<mark>"+h(v)+"</mark>":h(v)).join("");
+   target.innerHTML=(step?`<div class="turn-filter"><code>${h(step.label)}</code> · ${subset.length} <button type="button">${L("显示全部","Show all")} ×</button></div>`:"")+
+   (subset.length?subset.map(v=>{
+     const e=v.item;
+     const ref=!!e.id&&items.filter(x=>x.item.id===e.id).length===1;
+     return `<div class="turn-row"><div><strong>${h(v.source)}</strong><em data-kind="${h(v.kind)}">${h(v.label)}</em></div>
+      <div><div class="turn-excerpt">${highlight(truncateText(e.content||t("dynamic.evidence_unavailable"),260))}</div>
+      <small>${h([e.resource_id,e.source_name,e.metadata?.metric_name].filter(Boolean).join(" · "))}</small></div>
+      ${ref?`<button type="button" data-evidence-id="${h(e.id)}" aria-haspopup="dialog">${L("原文","Read")} ↗</button>`:""}</div>`;
+   }).join(""):`<p>${L(step?"此步骤未关联独立证据。":"本轮没有可核对的证据。",step?"No evidence linked to this step.":"No evidence returned.")}</p>`);
+   if(step)target.querySelector(".turn-filter button").onclick=()=>select(null);
+ };
+ function select(step){
+   for(const b of track.children)b.setAttribute("aria-pressed",String(b.dataset.step===step?.id));
+   const info=a.querySelector(".turn-event");
+   info.innerHTML=step?step.records.map(([name,time])=>`<div>${h(name)} <small>${h(time)}</small></div>`).join("")+
+    (step.args?`<details><summary>${L("调用参数","Arguments")}</summary><pre>${h(step.args)}</pre></details>`:""):"";
+   draw(step?step.matches:items,step);
+   proof.open=true;
+ }
+ steps.forEach((step,i)=>{
+   const b=document.createElement("button");b.type="button";b.dataset.step=step.id;
+   b.innerHTML=`<small>${String(i+1).padStart(2,"0")}</small><strong>${h(step.label)}</strong><span>${step.matches.length?step.matches.length+L(" 条证据"," linked"):""}</span><small>${h(step.durationMS==null?"—":formatLatency(step.durationMS))}</small><em>${h(step.status==="degraded"?L("降级","Fallback"):streamStatusLabel(step.status))}</em>`;
+   b.onclick=()=>{
+     select(b.getAttribute("aria-pressed")==="true"?null:step);
+     const scroller=byId("wo-scroll");
+     const top=scroller.getBoundingClientRect().top+10;
+     const bottom=byId("tab-chat").querySelector(".input-card").getBoundingClientRect().top-12;
+     const rect=proof.getBoundingClientRect();
+     const end=(proof.querySelector(".turn-row")||proof).getBoundingClientRect().bottom;
+     if(rect.top<top)scroller.scrollTop+=rect.top-top;
+     else if(end>bottom)scroller.scrollTop+=Math.min(rect.top-top,end-bottom+12);
+   };
+   track.append(b);
+ });
+ if(!steps.length)trace.hidden=true;
+ draw(items,null);
+ rows.push(a);threads.set(session,rows);
+ if(restored)return;
+ WatchHistory.save(session,rows.length);
+ showThread();
+ if(a.offsetWidth){
+   a.scrollIntoView({block:"start"});
+   if(byId("wo-scroll").scrollTop<84)byId("wo-scroll").scrollTop=0;
+   if(!matchMedia("(pointer:coarse)").matches&&byId("message").offsetWidth)field.focus({preventScroll:true});
+ }
+}
+
+
+// The archive key always includes the project and service. Unscoped conversations
+// belong to a separate namespace; never infer ownership from text or display names.
+let restoringThread=false;
+window.WatchHistory=(()=>{
+ const L=evidenceText;
+ let dbPromise, revision=0, loading=0, pending=0, warning="";
+ const scope=()=>WatchSignals.scopeNow();
+ const owner=()=>WatchSignals.agentService();
+ const project=()=>scope().project?.id||"";
+ const field=()=>byId("session-id").value;
+ const key=(project,service,id)=>[project,service,id];
+ const serviceFor=meta=>WatchSignals.conversationServices().find(x=>x.id===meta.service&&x.project===meta.project);
+ const allowed=meta=>!scope().invalid&&meta.project===project()&&
+    (meta.project?!!serviceFor(meta):!meta.service);
+ const busy=()=>restoringThread||pending>0||state.lastRequestStatus==="running";
+ const signal=()=>window.dispatchEvent(new Event("wo-conversations"));
+ function warn(text){
+   warning=text;
+   byId("history-warning").hidden=!text;
+   byId("history-warning").textContent=text;
+   signal();
+ }
+ function db(){
+   return dbPromise??=new Promise((resolve,reject)=>{
+     const request=indexedDB.open("watchops.conversations",1);
+     request.onupgradeneeded=()=>{
+       const conn=request.result;
+       conn.createObjectStore("titles").createIndex("project","project");
+       conn.createObjectStore("turns");
+     };
+     request.onsuccess=()=>resolve(request.result);
+     request.onerror=()=>reject(request.error);
+     request.onblocked=()=>reject(Error("blocked"));
+   });
+ }
+ async function tx(mode,action){
+   const conn=await db();
+   return new Promise((resolve,reject)=>{
+     const t=conn.transaction(["titles","turns"],mode);
+     t.onabort=()=>reject(t.error);
+     const read=action(t.objectStore("titles"),t.objectStore("turns"));
+     t.oncomplete=()=>resolve(read?.result);
+   });
+ }
+ const range=k=>IDBKeyRange.bound([...k,1],[...k,Number.MAX_SAFE_INTEGER]);
+ function expired(){warn(L("尚无可用的对话摘要。","No conversation summary available."))}
+ const base="/api/v1/conversations";
+ function headers(meta){
+   const a=owner();
+   return {"X-WatchOps-Project":(meta?meta.project:a?.project)||"general",
+     "X-WatchOps-Service":(meta?meta.service:a?.id)||"",
+     "X-WatchOps-Revision":String(threads.get(field())?.length||0),
+     "X-WatchOps-Minutes":String(state.windowMinutes||20),
+     "X-WatchOps-Fixed":state.chatTimeContext?"1":"0"};
+ }
+ const imports=new Map();
+ async function migrate(p){
+   if(imports.has(p))return imports.get(p);
+   const job=(async()=>{
+     let old;
+     try{old=await tx("readonly",titles=>titles.index("project").getAll(p))}catch{return}
+     for(const m of old){
+       if(m.backend||!allowed(m))continue;
+       try{
+         const k=key(m.project,m.service,m.id);
+         const records=await tx("readonly",(_,turns)=>turns.getAll(range(k)));
+         if(records.length!==m.count)throw Error("incomplete");
+         const rows=records.map(r=>({...r,start:r.start||new Date(m.time),end:r.end||new Date(m.time),latency:Math.round(r.latency||0)}));
+         const path=base+"/"+encodeURIComponent(m.id),h=headers(m);
+         const res=await fetch(path+"/import",{method:"POST",headers:{...h,"Content-Type":"application/json"},body:JSON.stringify(rows)});
+         if(res.status===409)await apiFetch(path,{headers:h});
+         else if(!res.ok)throw Error("import");
+         await tx("readwrite",titles=>titles.put({...m,backend:true},k));
+       }catch{if(project()===p)warning=L("有旧会话未迁移，原记录仍在浏览器中。","Some conversations remain in this browser.")}
+     }
+   })();
+   imports.set(p,job);
+   return job;
+ }
+ function refresh(){revision++;signal()}
+ function remember(id){
+   const a=owner();
+   if(location.hash.split("?")[0]==="#/chat"&&WatchSignals.activeAgentKey()){
+     history.replaceState({...history.state,woSession:id?{id,project:a?.project||"",service:a?.id||""}:null},"");
+   }
+   refresh();
+ }
+ async function list(){
+   const d=scope(), token=revision;
+   const empty={items:[],scope:d.invalid?"":project(),blocked:busy(),warning,
+     projects:WatchSignals.conversationProjects().map(p=>({id:p.id,name:p.name}))};
+   if(d.invalid)return empty;
+   try{
+     await migrate(empty.scope);
+     const rows=await apiFetch(base,{headers:headers({project:empty.scope})});
+     for(const m of rows)m.name=serviceFor(m)?.name||"";
+     if(token!==revision)return null;
+     return {...empty,warning,items:rows.filter(allowed).sort((a,b)=>b.time-a.time),
+       active:location.hash.split("?")[0]==="#/chat"&&WatchSignals.activeAgentKey()?field():""};
+   }catch{return {...empty,warning:L("本地历史不可用","Local history unavailable")}}
+ }
+ function unsaved(){
+   warn(L("未确认保存，请重新打开历史核对后再试。","Save unconfirmed. Reopen history before retrying."));
+ }
+ function save(id){
+   if(!state.committed){unsaved();return}
+   warn("");remember(id);
+ }
+ async function erase(id,meta){
+   if(meta&&!allowed(meta))return;
+   await apiFetch(base+"/"+encodeURIComponent(id),{method:"DELETE",headers:headers(meta)});
+   threads.delete(id);refresh();
+ }
+ function resetDraft(){
+   state.chatTimeContext=null;state.windowMinutes=20;
+   byId("message").value="";
+   byId("project-guides").replaceChildren();
+ }
+ function restoreRows(meta,rows){
+   const session=meta.id;
+   if(!rows?.length||rows.length!==meta.count||rows.some((r,i)=>r.index!==i+1||
+     r.id!==session||r.project!==meta.project||r.service!==meta.service||
+     (r.response?.session_id&&r.response.session_id!==session)||!Array.isArray(r.events)))throw Error("invalid rows");
+   rows.forEach(r=>{if(r.response||!r.error)checkAnswer(r.response)});
+   resetDraft();
+   threads.delete(session);
+   const target=WatchSignals.bindAgent(serviceFor(meta)||null,session);
+   for(const r of rows){
+     Object.assign(state,{latestUserMessage:r.question,answeredMessage:r.question,latestQueryWindow:r.window,answeredWindow:r.window,
+       chatTimeContext:r.fixed,windowMinutes:r.minutes||20,latestChatResponse:r.response,
+       latestStreamResponse:r.stream?r.response:null,latestSSEEvents:r.events,runMode:r.mode,
+       latestMultiAgentResponse:r.response?.mode==="multi_agent"?r.response:null,
+       streamStartedAt:r.start,streamEndedAt:r.end,streamStatus:r.stream?"completed":"not_started",lastLatencyMS:r.latency});
+     state.requestError=r.error||"";
+     if(r.response)renderChatResponse(r.response);
+     finishTurn(true);
+   }
+   showThread();
+   const nodes=threads.get(session);
+   for(const node of nodes.slice(0,-1))if(node.querySelector(".turn-proof"))node.querySelector(".turn-proof").open=false;
+   setChatMode(state.latestMultiAgentResponse?"multi":"single");
+   if(state.latestChatResponse)acceptChatResponse(state.latestChatResponse,true);
+   else {state.lastRequestStatus="error";byId("message").value=state.latestUserMessage;}
+   for(const e of state.latestSSEEvents)renderSSEEvent(e.type,withEventTimestamp(e));
+   renderStreamDashboard();if(state.latestChatResponse)showAnswerStatus();
+   if(location.hash!==target)location.hash=target;
+   else {WatchSignals.paint();WatchUI.hydrate()}
+   remember(session);
+   requestAnimationFrame(()=>{
+     if(field()===session&&byId("thread").offsetWidth)nodes.at(-1).scrollIntoView({block:"start"});
+   });
+ }
+ async function open(meta){
+   if(!allowed(meta)||busy())return;
+   const token=++loading, path=location.hash;
+   restoringThread=true;refresh();
+   try{
+     await migrate(meta.project);
+     const rows=await apiFetch(base+"/"+encodeURIComponent(meta.id),{headers:headers(meta)});
+     if(token!==loading||location.hash!==path||!allowed(meta))return;
+     restoreRows({...meta,count:rows.length},rows);
+     warn("");
+     if(rows.some(r=>r.response))void loadHistory(meta.id,{quiet:true,restored:true});
+   }catch{
+     if(token===loading){
+       if(field()===meta.id){threads.delete(meta.id);WatchSignals.renewAgent();clearAgentView();showThread()}
+       warn(L("这条对话不可用，请从左侧选择其他会话。","Conversation unavailable. Select another chat."));
+     }
+   }finally{if(token===loading){restoringThread=false;refresh()}}
+ }
+ function route(){
+   const d=scope(),meta=history.state?.woSession;
+   if(d.invalid||busy())return;
+   if(meta&&allowed(meta)&&(!d.service||d.service.id===meta.service)&&field()!==meta.id){void open(meta);return}
+   if(location.hash==="#/chat"&&owner()){
+     resetDraft();WatchSignals.bindAgent(null);
+   }
+   if(threads.has(field())&&WatchSignals.activeAgentKey())remember(field());
+ }
+ async function remove(meta){
+   if(busy()||!allowed(meta)||!confirm(L("删除本机数据库中的会话、上下文及全部证据？","Delete this conversation and its evidence from the local database?")))return;
+   try{
+     await erase(meta.id,meta);
+     if(field()===meta.id)byId("new-thread").click();
+   }catch{warn(L("删除失败，请重试。","Could not delete this chat."))}
+ }
+ function start(){
+   const d=scope();
+   if(d.invalid||busy())return;
+   if(!d.project||d.service?.demoTelemetry){
+     const path=WatchSignals.bindAgent(d.service||null);
+     if(location.hash!==path)location.hash=path;
+     byId("new-thread").click();
+   }else location.hash="#/chat?"+new URLSearchParams({project:d.project.id});
+ }
+ return {migrate,headers,unsaved,expired,list,refresh,remember,save,erase,open,remove,start,route};
+})();

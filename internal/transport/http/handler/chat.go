@@ -76,7 +76,7 @@ func (h *Chat) Handle(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, mapChatResponse(result))
+	respondAndArchive(c, mapChatResponse(result))
 }
 
 func (h *Chat) GetHistory(c *gin.Context) {
@@ -819,6 +819,13 @@ func adjustAgentRootCause(
 	if root.Status == "insufficient_evidence" {
 		return root
 	}
+	evidence = currentObservations(evidence)
+	if len(evidence) == 0 {
+		root.Status = "insufficient_evidence"
+		root.Confidence = "low"
+		root.Conclusion = localizedFinalText(language, "没有可确认当前状态的现场观测，暂时无法判断根因。", "No current observation is available to verify a cause.")
+		return root
+	}
 	hasLogs := hasSourceType(evidence, "logs")
 	hasTraces := hasSourceType(evidence, "traces")
 	hasDependencyMetrics := hasDependencyMetric(evidence)
@@ -878,13 +885,18 @@ func minAgentConfidence(current string, maximum string) string {
 	return current
 }
 
-func agentEvidenceCompleteness(evidence []common.EvidenceItem, limitations []multiagent.FinalLimitation) string {
-	realEvidence := make([]common.EvidenceItem, 0, len(evidence))
-	for _, item := range evidence {
-		if finalEvidenceDataStatus(item) != "fallback" {
-			realEvidence = append(realEvidence, item)
+func currentObservations(items []common.EvidenceItem) []common.EvidenceItem {
+	result := make([]common.EvidenceItem, 0, len(items))
+	for _, e := range items {
+		if finalEvidenceCanConfirmCurrentFact(e) && finalEvidenceSupportsRootCause(e) {
+			result = append(result, e)
 		}
 	}
+	return result
+}
+
+func agentEvidenceCompleteness(evidence []common.EvidenceItem, limitations []multiagent.FinalLimitation) string {
+	realEvidence := currentObservations(evidence)
 	if len(realEvidence) == 0 {
 		return "empty"
 	}

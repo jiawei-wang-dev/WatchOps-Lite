@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 584" width="1120" height="584" role="img" aria-labelledby="title desc">
+<title id="title">WatchOps-Lite 诊断架构</title>
+<desc id="desc">用户选择单 Agent 或多 Agent 接口。两条路径共享意图和参数校验，按需检索，通过只读工具获取证据。证据处理后输出带引用的诊断。OpenTelemetry 和 Prometheus 记录运行情况。</desc>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#537585"/></marker></defs>
+<rect width="1120" height="584" rx="20" fill="#f1f6f8"/>
+<g font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<text x="30" y="41" font-size="22" font-weight="720" fill="#102f43" text-anchor="start">WatchOps   /   在线诊断</text>
+<text x="1090" y="40" font-size="17" font-weight="550" fill="#426574" text-anchor="end">Gin     ·     JSON / SSE     ·     OpenTelemetry</text>
+<rect x="30" y="68" width="225" height="94" rx="11" fill="#fff" stroke="#ccdde3" />
+<text x="46" y="105" font-size="20" font-weight="680" fill="#102f43" text-anchor="start">01   请求入口</text>
+<text x="46" y="138" font-size="17" font-weight="450" fill="#506b79" text-anchor="start">显式选择单、多 Agent</text>
+<rect x="288" y="68" width="225" height="94" rx="11" fill="#fff" stroke="#ccdde3" />
+<text x="304" y="105" font-size="20" font-weight="680" fill="#102f43" text-anchor="start">02   上下文治理</text>
+<text x="304" y="138" font-size="17" font-weight="450" fill="#506b79" text-anchor="start">意图、服务与时间窗</text>
+<rect x="546" y="68" width="225" height="94" rx="11" fill="#fff" stroke="#ccdde3" />
+<text x="562" y="105" font-size="20" font-weight="680" fill="#102f43" text-anchor="start">03   按需检索</text>
+<text x="562" y="138" font-size="17" font-weight="450" fill="#506b79" text-anchor="start">BM25、向量与重排</text>
+<rect x="804" y="68" width="286" height="94" rx="11" fill="#fff" stroke="#ccdde3" />
+<text x="820" y="105" font-size="20" font-weight="680" fill="#102f43" text-anchor="start">04   执行计划</text>
+<text x="820" y="138" font-size="17" font-weight="450" fill="#506b79" text-anchor="start">预算、角色与可用工具</text>
+<path d="M255 115h30" fill="none" stroke="#537585" stroke-linejoin="round" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M513 115h30" fill="none" stroke="#537585" stroke-linejoin="round" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M771 115h30" fill="none" stroke="#537585" stroke-linejoin="round" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M400 162V190" fill="none" stroke="#537585" stroke-linejoin="round" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="30" y="193" width="483" height="72" rx="11" fill="#fff9ef" stroke="#f1d8b1" />
+<text x="48" y="222" font-size="19" font-weight="680" fill="#915614" text-anchor="start">参数不全时先追问</text>
+<text x="48" y="248" font-size="16" font-weight="450" fill="#835824" text-anchor="start">在检索和工具执行前返回澄清问题。</text>
+<text x="518" y="51" font-size="16" font-weight="450" fill="#506b79" text-anchor="start"></text>
+<rect x="30" y="282" width="483" height="105" rx="11" fill="#fff" stroke="#ccdde3" />
+<text x="48" y="315" font-size="19" font-weight="680" fill="#102f43" text-anchor="start">上下文与记忆</text>
+<text x="48" y="345" font-size="16" font-weight="450" fill="#506b79" text-anchor="start">Redis    会话焦点、最近消息与滚动摘要</text>
+<text x="48" y="370" font-size="16" font-weight="450" fill="#506b79" text-anchor="start">MySQL    已确认的长期记忆（可选）</text>
+<path d="M947 162V178H674V190" fill="none" stroke="#537585" stroke-linejoin="round" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M947 162V190" fill="none" stroke="#537585" stroke-linejoin="round" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="546" y="193" width="253" height="110" rx="11" fill="#e0f3ef" stroke="#aad8d0" />
+<text x="563" y="226" font-size="20" font-weight="690" fill="#00796e" text-anchor="start">单 Agent</text>
+<text x="563" y="256" font-size="16" font-weight="450" fill="#22645c" text-anchor="start">确定性执行或 Eino ReAct</text>
+<text x="563" y="281" font-size="16" font-weight="450" fill="#22645c" text-anchor="start">限制迭代与重复调用</text>
+<path d="M672 303V332" fill="none" stroke="#537585" stroke-linejoin="round" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="831" y="193" width="259" height="110" rx="11" fill="#e0f3ef" stroke="#aad8d0" />
+<text x="848" y="226" font-size="20" font-weight="690" fill="#00796e" text-anchor="start">多 Agent</text>
+<text x="848" y="256" font-size="16" font-weight="450" fill="#22645c" text-anchor="start">分诊 → 证据 / 知识 → 综合</text>
+<text x="848" y="281" font-size="16" font-weight="450" fill="#22645c" text-anchor="start">按计划跳过无关角色</text>
+<path d="M960 303V332" fill="none" stroke="#537585" stroke-linejoin="round" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="546" y="335" width="544" height="52" rx="11" fill="#fff" stroke="#ccdde3" />
+<text x="563" y="368" font-size="19" font-weight="680" fill="#102f43" text-anchor="start">只读工具</text>
+<text x="667" y="367" font-size="17" font-weight="450" fill="#506b79" text-anchor="start">Prometheus   /   Elasticsearch   /   Jaeger</text>
+<path d="M818 387V412" fill="none" stroke="#537585" stroke-linejoin="round" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="546" y="415" width="544" height="75" rx="11" fill="#123448" stroke="#123448" />
+<text x="564" y="447" font-size="20" font-weight="680" fill="#c1f7e9" text-anchor="start">证据处理</text>
+<text x="564" y="474" font-size="16" font-weight="450" fill="#e7f1f5" text-anchor="start">去重、排序、校验引用范围，保留失败与降级信息</text>
+<path d="M546 453H517" fill="none" stroke="#537585" stroke-linejoin="round" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="30" y="415" width="483" height="75" rx="11" fill="#00796e" stroke="#00796e" />
+<text x="48" y="447" font-size="20" font-weight="690" fill="#ffffff" text-anchor="start">诊断响应</text>
+<text x="48" y="474" font-size="16" font-weight="450" fill="#e2fffa" text-anchor="start">结论、证据 ID、执行记录与局限</text>
+<path d="M30 516H1090" stroke="#c4d7de"/>
+<text x="30" y="554" font-size="19" font-weight="680" fill="#102f43" text-anchor="start">平台观测</text>
+<text x="142" y="554" font-size="18" font-weight="450" fill="#102f43" text-anchor="start">OpenTelemetry 追踪请求与工具调用     ·     Prometheus 采集运行指标</text>
+<text x="1090" y="554" font-size="16" font-weight="630" fill="#00796e" text-anchor="end">Grafana / Jaeger</text>
+</g></svg>

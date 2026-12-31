@@ -75,7 +75,7 @@ func (s *Service) Snapshot(ctx context.Context, id, service string, from, to tim
 	if from.IsZero() || !to.After(from) || to.Sub(from) > time.Hour || to.After(time.Now().Add(time.Minute)) {
 		return Snapshot{}, fmt.Errorf("time window must be ordered, at most one hour, and not in the future")
 	}
-	window := fmt.Sprintf("%ds", int(to.Sub(from).Seconds())+1)
+	window := fmt.Sprintf("%ds", (to.Sub(from)+time.Second-1)/time.Second)
 	definitions := []Metric{
 		{ID: "accepted", Query: "sum(increase(relayim_message_publish_total{result=\"success\"}[" + window + "]))"},
 		{ID: "stored", Query: "sum(increase(relayim_message_store_total{result=\"success\"}[" + window + "]))"},
@@ -110,6 +110,12 @@ func (s *Service) Snapshot(ctx context.Context, id, service string, from, to tim
 			if err != nil {
 				definitions[i].Status = "error"
 				definitions[i].Error = err.Error()
+				return
+			}
+			// Every fixed query is a single aggregate. Never choose a series by order.
+			if len(samples) > 1 {
+				definitions[i].Status = "error"
+				definitions[i].Error = "expected a single aggregate series"
 				return
 			}
 			if len(samples) == 0 || math.IsNaN(samples[0].Value) || math.IsInf(samples[0].Value, 0) {

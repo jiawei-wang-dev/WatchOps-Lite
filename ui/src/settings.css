@@ -1,0 +1,106 @@
+/* Arc navigation uses the same actions in the desktop rail and mobile sheet. */
+nav[data-rail] [data-nav-section=work]{border-top:1px solid var(--border);margin-top:10px;padding-top:10px}
+nav[data-rail] [data-tab]{min-height:36px}
+nav[data-rail] .wo-peer-row{display:grid;grid-template-columns:minmax(0,1fr);gap:1px}
+nav[data-rail=wide] .wo-peer-row{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px}
+nav[data-rail=wide] .wo-peer-row [data-tab]+[data-tab]{padding-inline:9px;min-width:84px;font-size:var(--text-xs);text-align:right}
+nav[data-rail=wide] .wo-peer-row [data-tab]+[data-tab]:not(:hover,[aria-current]){color:var(--text-muted)}
+nav[data-rail=wide] [data-tab=settings]{font-weight:500}
+nav[data-rail=wide] .wo-search-key{font:400 var(--text-xs) var(--ws-type);margin-left:auto;letter-spacing:0;color:var(--text-muted)}
+nav[data-rail] .fo-head{border-top:1px solid var(--border);margin:12px 0 5px;padding:10px 4px 0 11px}
+nav[data-rail] .fo-head a{height:30px;width:30px}
+nav[data-rail] .fo-head a svg{width:16px;height:16px}
+nav[data-rail=wide]:lang(en) .wo-peer-row [data-tab]+[data-tab]{min-width:60px;padding-inline:5px}
+nav[data-rail=wide]:lang(en) [data-tab=knowledge]{max-width:78px}
+@media(max-width:639px){
+ nav[data-rail] [data-tab]{min-height:44px}
+ nav[data-rail=wide] .wo-peer-row [data-tab]+[data-tab]{font-size:var(--text-sm);padding-inline:12px;min-width:92px}
+ nav[data-rail=wide] .wo-search-key{display:none}
+}
+/* Use the shell's own scrolling surface and breadcrumb on every viewport. */
+body #tab-settings.active{padding:0;background:transparent;box-shadow:none;border:0;container:settings / inline-size}
+.wo-settings{max-width:1030px;margin:0 auto;min-width:0;padding:12px 12px 36px;font:400 var(--text-base)/1.55 var(--ws-type);color:var(--foreground);--settings-sep:var(--border);--settings-note:var(--text-muted)}
+.wo-settings svg,.wo-codex-guide svg{flex:none}
+.wo-settings-head,.wo-settings-context,.wo-settings-cap,.wo-settings .wo-quiet-link,.wo-settings-retry,.wo-settings .wo-env>div,.wo-codex-guide button.wo-guide-toggle,.wo-setting-source>a,.wo-command{display:flex;align-items:center;gap:8px}
+.wo-settings-head{justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:32px}
+.wo-settings h1{color:var(--foreground);font:500 var(--text-3xl)/1.3 var(--ws-type);letter-spacing:-.04em}
+.wo-settings h2{color:var(--foreground);font:500 var(--text-lg)/1.45 var(--ws-type);letter-spacing:-.015em}
+.wo-settings .wo-settings-context{min-width:0;max-width:100%}
+.wo-settings-context>[data-slot]{max-width:100%;min-width:0}
+.wo-settings-context select{max-width:228px;font-size:var(--text-sm);min-width:0;text-overflow:ellipsis}
+.wo-settings .wo-settings-context a{display:inline-flex;align-items:center;gap:4px;font-size:var(--text-sm);min-height:32px;min-width:0;max-width:220px;color:var(--text-secondary)}
+.wo-settings .wo-settings-context a>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wo-settings .wo-settings-context a:hover{color:var(--foreground);text-decoration:none}
+.wo-settings-body{display:grid;grid-template-columns:minmax(0,1.58fr) minmax(285px,1fr);column-gap:clamp(32px,5cqi,66px);align-items:start}
+.wo-settings-body :is(section,aside){min-width:0}
+.wo-settings :is(.wo-settings-main,.wo-settings-aside){min-width:0;display:grid;gap:32px}
+.wo-settings-list{margin-top:12px;border-block:1px solid var(--settings-sep)}
+.wo-settings .wo-setting-row{display:flex;min-width:0;gap:16px;align-items:center;position:relative;color:var(--text-secondary);padding:12px 4px;isolation:isolate;line-height:1.5}
+.wo-settings .wo-setting-row+.wo-setting-row{border-top:1px solid var(--border-subtle)}
+.wo-settings .wo-setting-row::before{content:"";position:absolute;z-index:-1;inset:2px 0;border-radius:9px}
+.wo-settings .wo-setting-row:hover{text-decoration:none}
+.wo-settings .wo-setting-row:hover::before{background:var(--surface-muted)}
+.wo-settings .wo-setting-row[aria-expanded=true]>svg,.wo-settings .wo-setting-row:hover :is(strong,svg){color:var(--accent-strong)}
+.wo-settings .wo-setting-row>svg:last-child{color:var(--text-muted)}
+.wo-setting-label{display:grid;gap:4px;flex:1;min-width:0}
+.wo-settings strong{color:var(--foreground);font:500 var(--text-base)/1.5 var(--ws-type)}
+.wo-settings .wo-setting-label small,.wo-setting-value,.wo-settings .wo-env p,.wo-codex-area p,.wo-settings-cap>span,.wo-env>div span,.wo-codex-guide small{color:var(--settings-note);font-size:var(--text-sm);line-height:1.5}
+.wo-setting-value{font-variant-numeric:tabular-nums;max-width:39%;text-align:right}
+.wo-setting-source{padding:13px 16px;margin:0 0 12px;border-radius:10px;background:var(--surface-muted);color:var(--text-secondary);font-size:var(--text-sm)}
+.wo-setting-source>a{margin-top:8px;width:fit-content;color:var(--accent-strong)}
+.wo-settings .wo-settings-cap{justify-content:space-between}
+.wo-settings .wo-quiet-link,.wo-codex-guide button.wo-guide-toggle{font:500 var(--text-sm)/1.5 var(--ws-type);color:var(--ws-green);border:none;background:none;padding:0}
+.wo-quiet-link:hover,.wo-codex-guide button.wo-guide-toggle:hover{text-decoration:underline;text-underline-offset:4px}
+.wo-env{padding:16px 20px;margin-top:12px;border-radius:12px;border:1px solid var(--border);background:var(--surface-muted)}
+.wo-env>div{color:var(--text-secondary);gap:10px}
+.wo-env>div>span{margin-left:auto}
+.wo-env>div>.is-default{color:var(--accent-strong)}
+.wo-settings .wo-env p{margin:6px 0 0 26px;line-height:1.65;color:var(--text-secondary)}
+.wo-env p+div{margin-top:16px;padding-top:16px;border-top:1px solid var(--border)}
+.wo-settings-retry{margin-top:12px;font-size:var(--text-sm);color:var(--text-secondary)}
+.wo-settings-retry button{margin-left:auto}
+.wo-settings .wo-codex-area>p{margin:10px 0 3px;font-size:var(--text-base);color:var(--text-secondary);line-height:1.7}
+.wo-codex-guide{min-width:0;font:400 var(--text-sm)/1.6 var(--ws-type);color:var(--text-secondary)}
+.wo-codex-guide button.wo-guide-toggle{min-height:38px}
+.wo-codex-guide button.wo-guide-toggle[data-state=open] svg{transform:rotate(180deg)}
+.wo-codex-guide .wo-guide-body{padding-top:6px;overflow-wrap:anywhere}
+.wo-codex-guide.compact{border-top:1px solid var(--border);padding-top:5px}
+.wo-codex-guide .wo-guide-body ol{padding-left:20px;list-style:decimal;margin-top:12px}
+.wo-codex-guide .wo-guide-body li{list-style:decimal}
+.wo-codex-guide .wo-command{flex-wrap:wrap;background:var(--surface-muted);padding:12px;margin-top:12px;border-radius:10px}
+.wo-codex-guide .wo-command code{font:var(--text-xs)/1.6 var(--font-mono,monospace);white-space:pre-wrap;overflow-wrap:anywhere}
+.wo-codex-guide .wo-guide-body small{color:var(--text-muted);font-size:var(--text-xs);line-height:1.65;display:block;margin-top:9px}
+@container settings (max-width:790px){
+ .wo-settings{padding-inline:0;max-width:630px}
+ .wo-settings-body{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+ .wo-settings :is(.wo-settings-main,.wo-settings-aside){gap:24px}
+ .wo-settings-head{margin-bottom:22px}
+ .wo-settings .wo-quiet-link,.wo-codex-guide button.wo-guide-toggle{min-height:44px}
+ .wo-setting-value{max-width:38%;text-wrap:balance}
+}
+@container settings (max-width:475px){
+ .wo-settings{padding-top:2px}
+ .wo-settings h1{font-size:var(--text-xl)}
+ .wo-settings h2{font-size:var(--text-base)}
+ .wo-settings-head{gap:12px}
+ .wo-settings-context select{max-width:min(165px,49cqi)}
+ .wo-settings .wo-settings-context a{max-width:46cqi;min-height:40px}
+ .wo-settings .wo-setting-row{gap:8px;padding:12px 0}
+ .wo-settings .wo-setting-row>svg:first-child{width:17px}
+ .wo-settings .wo-setting-label small,.wo-settings .wo-setting-value{font-size:var(--text-xs)}
+ .wo-settings .wo-setting-row .wo-setting-value{max-width:29%}
+ .wo-settings .wo-setting-row[data-tool=projects] .wo-setting-value{max-width:39%;text-wrap:balance}
+ .wo-settings .wo-setting-row>svg:last-child{width:14px}
+ .wo-settings .wo-env{padding:16px}
+ .wo-settings .wo-env strong{font-size:var(--text-sm)}
+}
+
+
+.wo-settings :is(h1,.wo-codex-area,.wo-setting-source){scroll-margin-block:20px}
+.wo-setting-source .wo-settings-retry button{margin-left:0}
+.wo-codex-guide .wo-command code{background:none;padding:0;word-break:normal;color:var(--foreground)}
+.wo-codex-guide .wo-command>button{flex-shrink:0}
+nav[data-rail=wide] .wo-peer-row [data-tab]+[data-tab]{position:relative}
+nav[data-rail=wide] .wo-peer-row [data-tab]+[data-tab]::before{content:"";width:1px;height:12px;position:absolute;left:0;background:var(--border-strong)}
+nav[data-rail=wide] .wo-peer-row:is(:hover,:focus-within,:has([aria-current])) [data-tab]+[data-tab]::before{visibility:hidden}
+@media(max-width:639px){.wo-settings .wo-settings-cap>span,.wo-settings .wo-env>div span{font-size:var(--text-xs)}}

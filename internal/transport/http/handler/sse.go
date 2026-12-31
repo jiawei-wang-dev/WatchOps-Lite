@@ -36,6 +36,15 @@ func (w *serialSSEWriter) Write(eventType string, data any) {
 	if w.failed || w.ctx.Err() != nil {
 		return
 	}
+	if r, _ := w.ctx.Value(turnKey{}).(*recorder); r != nil && r.run != nil {
+		if delta := r.run.Changes(); delta != nil {
+			if err := writeSSE(w.writer, w.flusher, "watchops_trace", delta); err != nil {
+				w.failed = true
+				return
+			}
+		}
+	}
+	recordEvent(w.ctx, eventType, data)
 	if err := writeSSE(w.writer, w.flusher, eventType, data); err != nil {
 		w.failed = true
 	}

@@ -1,0 +1,8 @@
+{
+ "compilerOptions": {
+  "paths":{"@/registry/new-york-v4/*":["./src/components/*"],"@/*":["./src/*"],"cn":["./src/lib/utils.ts"]},
+  "jsx":"react-jsx","module":"ESNext","target":"ES2022","moduleResolution":"bundler",
+  "skipLibCheck":true,"noEmit":true,"strict":false,"allowSyntheticDefaultImports":true
+ },
+ "include":["src/**/*.tsx","src/**/*.ts"]
+}

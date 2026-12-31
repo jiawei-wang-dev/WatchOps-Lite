@@ -32,7 +32,9 @@
   },
   "elasticsearch": {
     "enabled": false,
-    "addresses": ["http://localhost:9200"],
+    "addresses": [
+      "http://localhost:9200"
+    ],
     "username": "",
     "password": "",
     "knowledge_index": "watchops_knowledge",
@@ -100,7 +102,7 @@
   },
   "mysql": {
     "enabled": false,
-    "dsn": "watchops:watchops@tcp(localhost:3306)/watchops_lite?parseTime=true",
+    "dsn": "",
     "max_open_conns": 10,
     "max_idle_conns": 5,
     "conn_max_lifetime": "30m",

@@ -21,6 +21,7 @@ import (
 
 var ErrRecordNotFound = errors.New("investigation not found")
 var ErrRecordConflict = errors.New("investigation version conflict")
+var ErrInvalidRecord = errors.New("invalid stored investigation")
 var recordID = regexp.MustCompile(`^inv-[a-f0-9]{32}$`)
 
 type InvestigationRequest struct {
@@ -59,7 +60,7 @@ type RecordStore struct {
 
 func NewRecordStore(dir string) *RecordStore { return &RecordStore{dir: dir} }
 
-func (s *RecordStore) write(record Investigation) error {
+func (s *RecordStore) write(ctx context.Context, record Investigation) error {
 	if err := os.MkdirAll(s.dir, 0700); err != nil {
 		return err
 	}
@@ -84,6 +85,10 @@ func (s *RecordStore) write(record Investigation) error {
 	if err = file.Close(); err != nil {
 		return err
 	}
+	// Check after syncing the temporary file, immediately before publication.
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	return os.Rename(name, filepath.Join(s.dir, record.ID+".json"))
 }
 func (s *RecordStore) get(id string) (Investigation, error) {
@@ -98,8 +103,8 @@ func (s *RecordStore) get(id string) (Investigation, error) {
 		return Investigation{}, err
 	}
 	var record Investigation
-	if err = json.Unmarshal(data, &record); err != nil {
-		return Investigation{}, err
+	if err = json.Unmarshal(data, &record); err != nil || record.ID != id || record.Version < 1 {
+		return Investigation{}, ErrInvalidRecord
 	}
 	return record, nil
 }
@@ -109,8 +114,14 @@ func (s *RecordStore) Get(id string) (Investigation, error) {
 	return s.get(id)
 }
 func (s *RecordStore) Create(record Investigation) (Investigation, error) {
+	return s.create(context.Background(), record)
+}
+func (s *RecordStore) create(ctx context.Context, record Investigation) (Investigation, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if err := ctx.Err(); err != nil {
+		return Investigation{}, err
+	}
 	var id [16]byte
 	if _, err := rand.Read(id[:]); err != nil {
 		return record, err
@@ -120,7 +131,7 @@ func (s *RecordStore) Create(record Investigation) (Investigation, error) {
 	record.CreatedAt = time.Now().UTC()
 	record.UpdatedAt = record.CreatedAt
 	record.ReviewStatus = "open"
-	return record, s.write(record)
+	return record, s.write(ctx, record)
 }
 func (s *RecordStore) List() ([]Investigation, error) {
 	s.mu.Lock()
@@ -167,12 +178,15 @@ func (s *RecordStore) Review(id string, version int, status, notes string) (Inve
 	record.UpdatedAt = time.Now().UTC()
 	record.Notes = notes
 	record.ReviewStatus = status
-	return record, s.write(record)
+	return record, s.write(context.Background(), record)
 }
 func (s *Service) Records() *RecordStore { return s.records }
 
 func (s *Service) Investigate(ctx context.Context, request InvestigationRequest) (Investigation, error) {
-	if len(request.Symptom) == 0 || len(request.Symptom) > 2000 {
+	if err := ctx.Err(); err != nil {
+		return Investigation{}, err
+	}
+	if strings.TrimSpace(request.Symptom) == "" || len(request.Symptom) > 2000 {
 		return Investigation{}, fmt.Errorf("symptom must contain 1 to 2000 bytes")
 	}
 	if s.records == nil {
@@ -206,13 +220,16 @@ func (s *Service) Investigate(ctx context.Context, request InvestigationRequest)
 	if err != nil {
 		return Investigation{}, err
 	}
+	if err := ctx.Err(); err != nil {
+		return Investigation{}, err
+	}
 	logs := s.Logs(ctx, request.SystemID, request.From, request.To)
 	record := Analyze(ctx, snapshot, logs)
 	record.Request = request
 	record.Source = source
 	record.ReportSHA256 = digest
 	record.DurationMS = time.Since(started).Milliseconds()
-	return s.records.Create(record)
+	return s.records.create(ctx, record)
 }
 
 func Analyze(ctx context.Context, snapshot Snapshot, logs LogResult) Investigation {

@@ -17,6 +17,9 @@ func StartSpan(
 	name string,
 	attributes ...attribute.KeyValue,
 ) (context.Context, trace.Span) {
+	if run, ok := ctx.Value(recordingKey{}).(*Investigation); ok {
+		return run.start(ctx, name, attributes)
+	}
 	return otel.Tracer(instrumentationName).Start(
 		ctx,
 		name,

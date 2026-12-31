@@ -202,7 +202,7 @@ func (r *DeterministicRunner) Run(ctx context.Context, input AgentInput) (AgentO
 
 	successfulTools := make(map[string][]string, len(calls))
 	mockEvidenceUsed := false
-	liveEvidenceUsed := false
+	relayEvidenceUsed := false
 	evidenceCandidates := make([]evidence.Candidate, 0, len(calls))
 	for _, call := range calls {
 		if budget != nil {
@@ -230,8 +230,8 @@ func (r *DeterministicRunner) Run(ctx context.Context, input AgentInput) (AgentO
 			})
 			continue
 		}
-		if result.Metadata["profile"] == "relayim_live" {
-			liveEvidenceUsed = true
+		if result.Metadata["profile"] == "relayim_live" || result.Metadata["profile"] == "relayim_archive" {
+			relayEvidenceUsed = true
 		}
 
 		for _, item := range result.Evidence {
@@ -255,6 +255,11 @@ func (r *DeterministicRunner) Run(ctx context.Context, input AgentInput) (AgentO
 			conclusion = Conclusion{Text: text, EvidenceIDs: evidenceIDs}
 		}
 		output.Conclusions = append(output.Conclusions, conclusion)
+		// Archived case tools supply their own bounded assessments. Generic
+		// live remediation and timeout inferences do not apply to replay.
+		if result.Metadata["profile"] == "relayim_archive" {
+			continue
+		}
 		output.Recommendations = append(
 			output.Recommendations,
 			recommendationFor(call.name, evidenceIDs, chinese),
@@ -278,7 +283,7 @@ func (r *DeterministicRunner) Run(ctx context.Context, input AgentInput) (AgentO
 		evidenceCandidates,
 	)
 
-	if metricEvidence, metricsOK := successfulTools[metrics.Name]; metricsOK && !liveEvidenceUsed {
+	if metricEvidence, metricsOK := successfulTools[metrics.Name]; metricsOK && !relayEvidenceUsed {
 		if logEvidence, logsOK := successfulTools[logs.Name]; logsOK {
 			evidenceIDs := append(append([]string{}, metricEvidence...), logEvidence...)
 			output.Inferences = append(output.Inferences, Inference{

@@ -52,7 +52,13 @@ func TestOperationsRecordAPI(t *testing.T) {
 	now := time.Now().UTC()
 	body, _ := json.Marshal(operations.InvestigationRequest{SystemID: "relayim", Service: "message-worker",
 		From: now.Add(-time.Minute), To: now, Symptom: "SendAck 后接收方未收到消息"})
-	rec := request("POST", "/records", string(body), 201)
+	for _, suffix := range []string{"{}", "!", strings.Repeat(" ", 16385)} {
+		request("POST", "/records", string(body)+suffix, 400)
+	}
+	if list, err := service.Records().List(); err != nil || len(list) != 0 {
+		t.Fatal("invalid create persisted", err)
+	}
+	rec := request("POST", "/records", string(body)+" \n", 201)
 	var record operations.Investigation
 	if err := json.Unmarshal(rec.Body.Bytes(), &record); err != nil {
 		t.Fatal(err)
@@ -62,6 +68,12 @@ func TestOperationsRecordAPI(t *testing.T) {
 	}
 	path := "/records/" + record.ID
 	request("GET", path, "", 200)
+	for _, bad := range []string{`{"version":1,"status":"closed"}{}`, `{"version":1,"status":"closed","unknown":1}`, `{"version":1,"status":"closed"}` + strings.Repeat(" ", 16385)} {
+		request("PATCH", path, bad, 400)
+	}
+	if saved, err := service.Records().Get(record.ID); err != nil || saved.Version != 1 {
+		t.Fatal("invalid review persisted", err)
+	}
 	request("GET", "/records", "", 200)
 	export := request("GET", path+"/export", "", 200)
 	if !strings.Contains(export.Header().Get("Content-Disposition"), record.ID) ||

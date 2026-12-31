@@ -10,6 +10,27 @@ WatchOps-Lite turns an incident question into a bounded troubleshooting workflow
 
 `Go` · `Eino` · `RAG` · `Tool Calling` · `Multi-Agent` · `Evaluation`
 
+## Try the investigation workspace
+
+[Walkthrough](docs/investigation-workspace.md) · [Trace waterfall](docs/images/inspector/trace.png) · [Evidence graph](docs/images/inspector/evidence.png)
+
+Run this from the repository root and open the [local workspace](http://127.0.0.1:4821/#/chat?project=commerce&service=payment). Conversation history is stored in local SQLite. This profile runs without Docker or an external model.
+
+```sh
+WATCHOPS_LOCAL_SESSIONS=1 WATCHOPS_ARCHIVE=./var/workspace.sqlite go run ./cmd/server -config configs/workspace.example.json
+```
+
+Select **Multi-agent** and ask “Check Payment metrics, slow traces, error logs and alerts.” Select a tool in the execution tree to follow its span and inspect linked evidence. Timing comes from the running Go process. Payment business signals are simulated.
+
+![Inspecting a recorded multi-agent run](docs/images/inspector/execution.png)
+
+## Local entry points
+
+- [Offline demo](http://127.0.0.1:8080/demo) is also available by opening `web/demo.html` directly. Throughput, error rate, P95 and CPU are simulated. Historical experiments and offline samples have separate labels. Manual investigations stay in the browser. This page makes no API, monitoring or model calls.
+- [API console](http://127.0.0.1:8080/) uses configured integrations. The live operations adapter currently supports only RelayIM's `message-worker`. Demo projects do not provision data sources.
+- Run `go run ./cmd/server -config configs/config.json` from the repository root for both pages. Adjust the port to your configuration. Historical analysis uses verified archives or the embedded snapshot and flags a missing or changed experiment note. See Quick Start for the full chat and persistence dependencies.
+
+
 [Architecture](#architecture) · [Quick Start](#quick-start) · [Agent Design](#deep-dive) · [Evaluation](#evaluation) · [Observability](#observability) · [Documentation](#documentation)
 
 ---
@@ -737,3 +758,5 @@ Key ADRs:
 ## License
 
 Licensed under the Apache License 2.0. See [LICENSE](LICENSE).
+
+[UI build notes](ui/README.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)

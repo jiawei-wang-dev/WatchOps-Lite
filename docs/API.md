@@ -2,6 +2,12 @@
 
 The current API combines configurable Eino ReAct or deterministic Chat execution, Redis session memory, Elasticsearch knowledge retrieval, MySQL-backed feedback/eval seeds, and OpenTelemetry tracing.
 
+## Console and investigation boundaries
+
+`GET /` serves the API console. `GET /demo` serves the independent offline HTML workspace with simulated telemetry and browser-local state. Only RelayIM / `message-worker` has a live operations adapter.
+
+When configured, `POST /api/v1/operations/investigations` and `PATCH /api/v1/operations/investigations/:id` accept one JSON object up to 16 KiB, including whitespace. Unknown fields and trailing input return 400. Review fields are `version`, `status` and `notes`. Stale versions return 409. Inconsistent stored IDs or invalid versions return 500 without writing a review. Cancellation observed before the atomic create is published aborts the write. A fixed aggregate returning multiple series is flagged as an error and excluded from diagnosis.
+
 ## Local MVP Demo
 
 Start the Compose dependencies and application, then run the complete API sequence:

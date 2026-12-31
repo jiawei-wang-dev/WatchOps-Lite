@@ -3,10 +3,12 @@ package handler
 import (
 	"encoding/json"
 	"errors"
-	"github.com/gin-gonic/gin"
-	"github.com/jiawei-wang-dev/WatchOps-Lite/internal/application/operations"
+	"io"
 	"net/http"
 	"os"
+
+	"github.com/gin-gonic/gin"
+	"github.com/jiawei-wang-dev/WatchOps-Lite/internal/application/operations"
 )
 
 type OperationsAPI struct{ Service *operations.Service }
@@ -22,7 +24,7 @@ func operationsError(c *gin.Context, err error) {
 		message = "记录已被更新，请重新加载后再保存"
 	}
 	var pathError *os.PathError
-	if errors.As(err, &pathError) {
+	if errors.As(err, &pathError) || errors.Is(err, operations.ErrInvalidRecord) {
 		status = 500
 		message = "本地调查存储读写失败"
 	}
@@ -41,12 +43,17 @@ func (a OperationsAPI) List(c *gin.Context) {
 	}
 	c.JSON(200, records)
 }
-func (a OperationsAPI) Create(c *gin.Context) {
-	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 16384)
-	var request operations.InvestigationRequest
-	decoder := json.NewDecoder(c.Request.Body)
+
+// Decode the entire bounded request before allowing any persistent mutation.
+func decodeRecordBody(c *gin.Context, dst any) bool {
+	decoder := json.NewDecoder(http.MaxBytesReader(c.Writer, c.Request.Body, 16<<10))
 	decoder.DisallowUnknownFields()
-	if err := decoder.Decode(&request); err != nil {
+	return decoder.Decode(dst) == nil && decoder.Decode(new(json.RawMessage)) == io.EOF
+}
+
+func (a OperationsAPI) Create(c *gin.Context) {
+	var request operations.InvestigationRequest
+	if !decodeRecordBody(c, &request) {
 		c.JSON(400, gin.H{"error": "调查参数格式不正确"})
 		return
 	}
@@ -74,13 +81,12 @@ func (a OperationsAPI) Review(c *gin.Context) {
 		c.JSON(404, gin.H{"error": "调查记录未配置"})
 		return
 	}
-	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 16384)
 	var patch struct {
 		Version int    `json:"version"`
 		Status  string `json:"status"`
 		Notes   string `json:"notes"`
 	}
-	if err := c.ShouldBindJSON(&patch); err != nil {
+	if !decodeRecordBody(c, &patch) {
 		c.JSON(400, gin.H{"error": "复核参数格式不正确"})
 		return
 	}

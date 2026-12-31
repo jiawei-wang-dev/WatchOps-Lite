@@ -1,0 +1,49 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" source(none);
+@source "./components/ui";
+@source "./components/premium";
+@source "./components/motion";
+@source "./components/timeline-block1.tsx";
+@source "./focus.tsx";
+@source "./monitor-board.tsx";
+@source "./prompt.tsx";
+@source "./bench.tsx";
+@source "./evidence.tsx";
+@custom-variant dark (&:where(.dark, .dark *));
+@theme inline {
+ --color-border:var(--border);
+ --color-background:var(--surface);
+ --color-foreground:var(--foreground);
+ --color-card:var(--surface);
+ --color-card-foreground:var(--foreground);
+ --color-popover:var(--surface);
+ --color-popover-foreground:var(--foreground);
+ --color-primary:var(--foreground);
+ --color-primary-foreground:var(--surface);
+ --color-secondary:var(--surface-muted);
+ --color-secondary-foreground:var(--foreground);
+ --color-accent:var(--accent-subtle);
+ --color-accent-foreground:var(--accent-strong);
+ --color-destructive:var(--danger);
+ --color-input:var(--border-strong);
+ --color-ring:var(--accent);
+ --color-muted:var(--surface-muted);
+ --color-muted-foreground:var(--text-muted);
+}
+
+
+@source "./components/reui";
+@source "./studio";
+
+@source "./components/application";
+@theme inline {
+ --color-ai-chat-composer-add-background: #f1f3f2;
+ --color-ai-chat-composer-add-hover-background:#e4e9e6;
+ --color-foreground-icon-primary: var(--ws-ink);
+ --color-foreground-icon-secondary: var(--ws-muted);
+ --color-button-primary: var(--ws-ink);
+ --color-background-primary-default:white;
+ --color-background-secondary-default:#f1f3f2;
+ --color-text-primary:var(--ws-ink);
+ --color-text-tertiary:#848989;
+}

@@ -88,7 +88,7 @@ func (h *MultiAgent) Handle(c *gin.Context) {
 		)
 		return
 	}
-	c.JSON(http.StatusOK, mapMultiAgentResponse(result))
+	respondAndArchive(c, mapMultiAgentResponse(result))
 }
 
 func (h *MultiAgent) Stream(c *gin.Context) {

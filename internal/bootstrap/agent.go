@@ -3,6 +3,7 @@ package bootstrap
 import (
 	"context"
 	"log/slog"
+	"net/http"
 	"os"
 	"strings"
 
@@ -200,9 +201,16 @@ func newOpenAICompatibleModel(
 	}
 	extra := map[string]any{}
 	if cfg.DisableThinking {
-		extra["enable_thinking"] = false
+		if strings.HasPrefix(strings.ToLower(cfg.Model), "deepseek-") {
+			extra["thinking"] = map[string]string{"type": "disabled"}
+		} else {
+			extra["enable_thinking"] = false
+		}
 	}
+	// A provider redirect must not forward credentials or tool inputs to a different endpoint.
+	client := &http.Client{Timeout: cfg.RequestTimeout.Value(), CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	return openai.NewChatModel(ctx, &openai.ChatModelConfig{
+		HTTPClient:  client,
 		MaxTokens:   maxTokens,
 		ExtraFields: extra,
 		APIKey:      apiKey,
